@@ -403,59 +403,6 @@ Estado on-chain verificado tras cada mecánica (`get_guarantee(2026000103)`):
 
 - Creado `MD/VERIFICATION.md` con las 24 transacciones reales firmadas de las tres corridas end-to-end (`2026000101`, `2026000102`, `2026000103`), links directos a `stellar.expert`, estados on-chain, balances de Horizon, logs de ejecución y guía para evaluadores.
 
-## 2026-11-16 — Contrato redesplegado con comisión 0,5 % y corrida completa desde la UI pública
-
-- La clave del admin del contrato anterior (`GCE5L7F…MWM7V`) no está disponible,
-  así que no se pudo ejecutar `set_fee_bps(50)`. Se desplegó el mismo código
-  con `fee_bps = 50`: `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
-  (admin `GDN67WX…UL7J`, misma tesorería y mismo USDC). Vercel apunta al nuevo.
-- La evidencia de las semanas 1 y 2 sigue en el contrato anterior (5 bps) y no
-  se modifica.
-- Se recorrió en la URL pública, sólo con la UI y las cuentas demo, todo el
-  ciclo: crear, aceptar, depositar, dos devoluciones parciales, devolución
-  unilateral y extensiones con aumento y disminución. Capturas y video en
-  `MD/screenshots/ui-run/`, hashes en `MD/VERIFICATION.md` (Run 5).
-- Guía para la revisora en lenguaje simple: `MD/GUIA_REVISORA.md`.
-
-## 2026-11-11 — Guía "cómo cargar USDC" y chequeo previo al depósito
-
-Pregunta recurrente de los primeros contactos comerciales: *"¿cómo hacen para
-cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
-
-- Nueva página pública **`/how-to-fund`**: explica en 6 pasos el camino
-  recomendado (comprar USDC en un exchange → retirar **por red Stellar** a la
-  wallet propia → habilitar trustline → bloquear en Safexy), con advertencias
-  sobre red equivocada, memo obligatorio, XLM para comisiones y la regla de que
-  Safexy nunca pide la frase semilla.
-- Nuevo panel **"¿Cómo cargo el USDC de la garantía?"** en la ficha de la
-  garantía (visible para el garante mientras está `AWAITING_FUNDING`): lee
-  Horizon y muestra si la wallet existe, si tiene trustline de USDC, si el saldo
-  alcanza y si tiene XLM para la comisión, con un resumen "todo listo / falta X".
-- `fetchAccountSnapshot` en `src/lib/stellar/network.ts` (cuenta, XLM, USDC,
-  trustline) reutilizado por ese panel.
-- Recordatorio de modelo: el dinero **nunca pasa por Safexy**; el garante firma
-  una transferencia desde su wallet al contrato Soroban.
-
-## 2026-11-10 — Honorario de gestión inmobiliaria (fuera del escrow)
-
-Pedido de producto de la reunión del 04/11: darle al corredor inmobiliario un
-incentivo propio, en lugar de compartirle centavos de la comisión de Safexy.
-
-- Nueva columna `rental_contracts.agency_fee_amount` (numeric 20,7) y
-  `rental_contracts.agency_fee_label` (texto), migración
-  `drizzle/0003_giant_eternals.sql` + backfill en `scripts/migrate.ts`.
-- `createContractSchema` / `updateContractSchema` aceptan ambos campos como
-  opcionales; se pueden editar sólo antes de la aceptación, igual que el resto.
-- **El honorario no entra al escrow**: Safexy no lo cobra ni lo custodia. Se
-  muestra en la ficha de la garantía, en el Certificado QR/PDF y en el link/QR
-  de solicitud pre-cargada del Modo Inmobiliaria.
-- El Modo Inmobiliaria (`/dashboard`) ahora permite fijar el honorario y el
-  concepto antes de generar el link/QR, para que el corredor lo tenga listo al
-  hablar con el inquilino/garante.
-- Invariante respetado: `locked`/`funded` del contrato Soroban siguen siendo
-  exclusivamente el monto de la garantía (test de integración
-  `keeps the real-estate agency fee as informational data outside the escrow`).
-
 ## 2026-11-10 — Comisión corregida a 0,5 % (mitad del 1 %)
 
 Se corrige el valor de la comisión de plataforma: había quedado tipeada como
@@ -480,3 +427,74 @@ intención comercial desde el origen del proyecto.
 - Decisión de producto asociada: la comisión de los **corredores inmobiliarios**
   se cobra aparte, como honorario de gestión propio del corredor, para que el
   incentivo sea relevante para ellos.
+## 2026-11-10 — Honorario de gestión inmobiliaria (fuera del escrow)
+
+Pedido de producto de la reunión del 04/11: darle al corredor inmobiliario un
+incentivo propio, en lugar de compartirle centavos de la comisión de Safexy.
+
+- Nueva columna `rental_contracts.agency_fee_amount` (numeric 20,7) y
+  `rental_contracts.agency_fee_label` (texto), migración
+  `drizzle/0003_giant_eternals.sql` + backfill en `scripts/migrate.ts`.
+- `createContractSchema` / `updateContractSchema` aceptan ambos campos como
+  opcionales; se pueden editar sólo antes de la aceptación, igual que el resto.
+- **El honorario no entra al escrow**: Safexy no lo cobra ni lo custodia. Se
+  muestra en la ficha de la garantía, en el Certificado QR/PDF y en el link/QR
+  de solicitud pre-cargada del Modo Inmobiliaria.
+- El Modo Inmobiliaria (`/dashboard`) ahora permite fijar el honorario y el
+  concepto antes de generar el link/QR, para que el corredor lo tenga listo al
+  hablar con el inquilino/garante.
+- Invariante respetado: `locked`/`funded` del contrato Soroban siguen siendo
+  exclusivamente el monto de la garantía (test de integración
+  `keeps the real-estate agency fee as informational data outside the escrow`).
+
+## 2026-11-11 — Guía "cómo cargar USDC" y chequeo previo al depósito
+
+Pregunta recurrente de los primeros contactos comerciales: *"¿cómo hacen para
+cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
+
+- Nueva página pública **`/how-to-fund`**: explica en 6 pasos el camino
+  recomendado (comprar USDC en un exchange → retirar **por red Stellar** a la
+  wallet propia → habilitar trustline → bloquear en Safexy), con advertencias
+  sobre red equivocada, memo obligatorio, XLM para comisiones y la regla de que
+  Safexy nunca pide la frase semilla.
+- Nuevo panel **"¿Cómo cargo el USDC de la garantía?"** en la ficha de la
+  garantía (visible para el garante mientras está `AWAITING_FUNDING`): lee
+  Horizon y muestra si la wallet existe, si tiene trustline de USDC, si el saldo
+  alcanza y si tiene XLM para la comisión, con un resumen "todo listo / falta X".
+- `fetchAccountSnapshot` en `src/lib/stellar/network.ts` (cuenta, XLM, USDC,
+  trustline) reutilizado por ese panel.
+- Recordatorio de modelo: el dinero **nunca pasa por Safexy**; el garante firma
+  una transferencia desde su wallet al contrato Soroban.
+
+## 2026-11-16 — Contrato redesplegado con comisión 0,5 % y corrida completa desde la UI pública
+
+- La clave del admin del contrato anterior (`GCE5L7F…MWM7V`) no está disponible,
+  así que no se pudo ejecutar `set_fee_bps(50)`. Se desplegó el mismo código
+  con `fee_bps = 50`: `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
+  (admin `GDN67WX…UL7J`, misma tesorería y mismo USDC). Vercel apunta al nuevo.
+- La evidencia de las semanas 1 y 2 sigue en el contrato anterior (5 bps) y no
+  se modifica.
+- Se recorrió en la URL pública, sólo con la UI y las cuentas demo, todo el
+  ciclo: crear, aceptar, depositar, dos devoluciones parciales, devolución
+  unilateral y extensiones con aumento y disminución. Capturas y video en
+  `MD/screenshots/ui-run/`, hashes en `MD/VERIFICATION.md` (Run 5).
+- Guía para la revisora en lenguaje simple: `MD/GUIA_REVISORA.md`.
+
+## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
+
+- Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el
+  checkpoint con BAF: los tres entregables del SOW cerrados, los aprendizajes de
+  customer discovery y la hipótesis de la etapa 2 — **Safexy Core**, el motor de
+  garantías expuesto como API para que una fintech o institución lo ofrezca
+  dentro de su producto. La app queda como implementación de referencia.
+- Sobre el honorario de gestión: puede canalizarse a cualquier institución que
+  adopte la tecnología, porque lo factura ella y vive fuera del escrow. La
+  participación en la comisión de plataforma (revenue share) se define recién
+  con el piloto sobre la mesa: en el documento no se fija ningún porcentaje.
+- Nuevo `MD/COMPETENCIA.md`: garantía propietaria, seguro de caución (3 % a 6 %
+  del contrato), fianza bancaria y depósito en efectivo, más el estado en
+  blockchain. Safexy cobra 0,5 % sobre lo devuelto y el dinero queda realmente
+  bloqueado.
+- Decisión de redacción: el giro B2B **no** se presenta como "Safexy se
+  transforma en solo una tecnología" (suena a abandono del producto), sino como
+  **"el mismo motor, dos canales"**.
