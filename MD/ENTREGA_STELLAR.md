@@ -65,6 +65,5 @@ Pendientes: ninguno
   vinculado al registro `Safexy · Ambassador Chapter Argentina · Daniela Henao`,
   con autocalificación `Fully Completed`, `Quality Score 5` y
   `Suggested Next Step: Follow-on Sprint`.
-- **Pendiente:** el video `demo-ui-completo.webm` (11 MB) no entró en la subida
-  automatizada; queda en `MD/screenshots/` y se puede arrastrar a `02 · Entregable 2`
-  o subirlo a YouTube como "No listado".
+- **Pendiente:** ninguno. El video `demo-ui-completo.webm` se subió el 2026-12-04 a
+  `02 · Entregable 2` como `E2-01 · Video del recorrido completo desde la UI.webm`.

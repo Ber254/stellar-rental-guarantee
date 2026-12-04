@@ -511,4 +511,5 @@ cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
   Fecha exacta del depósito: **2026-11-04**.
 - **Formulario de cierre** (Sprint Closeout Submission) enviado, vinculado al
   registro `Safexy · Argentina · Daniela Henao`.
-- Pendiente menor: el video (11 MB) quedó fuera de la subida automatizada.
+- El video `demo-ui-completo.webm` se subió manualmente a `02 · Entregable 2`
+  como `E2-01`: la carpeta queda completa, sin pendientes.
