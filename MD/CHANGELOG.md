@@ -498,3 +498,17 @@ cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
 - Decisión de redacción: el giro B2B **no** se presenta como "Safexy se
   transforma en solo una tecnología" (suena a abandono del producto), sino como
   **"el mismo motor, dos canales"**.
+
+## 2026-12-04 — Cierre del Instaward: evidencia subida y formulario enviado
+
+- Se aplicó el **Manual para subir evidencias** de BAF: carpeta de Drive
+  `AR · Safexy` con `00 · SOW`, una carpeta por entregable con los nombres del
+  SOW (`Remaining mechanics run on-chain`, `Public demo deployment`,
+  `Evidence report`) y archivos nombrados `E#-## · Qué muestra`.
+- **Carpeta raíz** compartida como *Cualquier persona con el enlace · Lector* y
+  verificada abriendo sin sesión. Link y detalle en `MD/ENTREGA_STELLAR.md`.
+- **Ficha de entrega** completa, fila por fila contra la sección 6.1 del SOW.
+  Fecha exacta del depósito: **2026-11-04**.
+- **Formulario de cierre** (Sprint Closeout Submission) enviado, vinculado al
+  registro `Safexy · Argentina · Daniela Henao`.
+- Pendiente menor: el video (11 MB) quedó fuera de la subida automatizada.

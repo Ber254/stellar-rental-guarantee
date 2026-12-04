@@ -55,3 +55,16 @@ Pendientes: ninguno
 - Contrato (vigente, `fee_bps = 50`): `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
 - Reporte de verificación: `MD/VERIFICATION.md`
 - Guía para la revisora: `MD/GUIA_REVISORA.md`
+
+## Entrega realizada (2026-12-04)
+
+- **Carpeta raíz compartida** (Cualquier persona con el enlace · Lector):
+  https://drive.google.com/drive/folders/1htK8F42M8eAmmq_jT4hoNnmu3wDMLNvg
+- **Fecha exacta del depósito:** 2026-11-04 (4.900 XLM a la wallet del equipo).
+- **Formulario de cierre** (Sprint Closeout Submission) enviado el 2026-12-04,
+  vinculado al registro `Safexy · Ambassador Chapter Argentina · Daniela Henao`,
+  con autocalificación `Fully Completed`, `Quality Score 5` y
+  `Suggested Next Step: Follow-on Sprint`.
+- **Pendiente:** el video `demo-ui-completo.webm` (11 MB) no entró en la subida
+  automatizada; queda en `MD/screenshots/` y se puede arrastrar a `02 · Entregable 2`
+  o subirlo a YouTube como "No listado".
