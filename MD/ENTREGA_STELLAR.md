@@ -1,63 +1,57 @@
-# ENTREGA — Evidencias para Stellar / BAF
+# ENTREGA — Evidencias del Instaward (formato oficial de BAF)
 
-Todo lo que hay que subir, listo para copiar y pegar. Fuentes: `MD/VERIFICATION.md`
-(evidencia on-chain completa) y `MD/GUIA_REVISORA.md` (guía para la revisora).
+Fuente oficial: **"Manual para subir evidencias — Instawards · Guía para equipos"**
+de BAF. Este documento resume cómo lo aplicamos a Safexy y dónde están los
+archivos.
 
----
+## Cómo se entrega
 
-## Texto para pegar en la plataforma (weekly update / deliverables)
+1. **Carpeta de Google Drive** creada por el equipo, nombrada `AR · Safexy`.
+2. Estructura obligatoria (sin carpetas de más):
+   - `00 · SOW` → el SOW aprobado en PDF y la **ficha de entrega** (una sola).
+   - `01 · Entregable 1 · …` → evidencia del entregable 1.
+   - `02 · Entregable 2 · …` → evidencia del entregable 2.
+   - `03 · Entregable 3 · …` → evidencia del entregable 3.
+3. Los archivos se nombran `E[nº entregable]-[nº evidencia] · [qué muestra]`,
+   por ejemplo `E1-03 · Primera devolución parcial ejecutada on-chain.png`.
+4. La carpeta se comparte como **Cualquier persona con el enlace · Lector** y se
+   prueba en incógnito antes de mandarla.
+5. Se manda el enlace de la carpeta raíz al Chapter Lead con el mensaje del
+   punto 7 del manual.
 
-> **SAFEXY — cierre de la etapa 1 del Instaward (Semanas 1 a 4)**
->
-> Los tres entregables del SOW están completos y verificados on-chain.
->
-> **App en vivo (Stellar testnet):** https://rental-guarantee-stellar.vercel.app
-> En la pantalla de ingreso hay dos botones ("Entrar como Garante" / "Entrar como
-> Locador"). No hace falta instalar nada ni tener una wallet propia.
->
-> **Guía paso a paso (español, 10 minutos):**
-> https://github.com/Ber254/stellar-rental-guarantee/blob/main/MD/GUIA_REVISORA.md
->
-> **Reporte de verificación (42 transacciones, cada una con su link a
-> stellar.expert):**
-> https://github.com/Ber254/stellar-rental-guarantee/blob/main/MD/VERIFICATION.md
->
-> **Video del recorrido completo desde la UI pública:**
-> https://github.com/Ber254/stellar-rental-guarantee/blob/main/MD/screenshots/demo-ui-completo.webm
->
-> **Resumen de IDs (contrato, cuentas, USDC):**
-> https://github.com/Ber254/stellar-rental-guarantee/blob/main/TESTNET.md (sección 7)
->
-> **Repo (MIT):** https://github.com/Ber254/stellar-rental-guarantee
->
-> Qué se verificó: registro por alias, aceptación, fondeo con bloqueo de fondos,
-> dos devoluciones parciales sucesivas, devolución unilateral del locador,
-> extensiones con aumento y con disminución, y cierre con la comisión de 0,5 %
-> aplicada **sólo** sobre lo devuelto al garante. Todo se ejecutó dos veces: por
-> script y desde la app pública (corrida 5, 13 transacciones).
+## Dónde está la carpeta armada
 
----
+Se genera en el escritorio como **`AR · Safexy`** con las 22 evidencias ya
+renombradas y distribuidas, lista para arrastrar a Google Drive. La ficha va en
+`00 · SOW`.
 
-## Checklist para la carpeta de Drive
+## Reglas que aplican a Safexy
 
-| Archivo | Qué es | ¿Está? |
-| --- | --- | --- |
-| `VERIFICATION.md` | Reporte consolidado, 42 tx con links | ✅ en el ZIP |
-| `GUIA_REVISORA.md` | Guía para la revisora, sin jerga | ✅ en el ZIP |
-| `TESTNET.md` | IDs de contrato, cuentas y USDC | ✅ en el ZIP |
-| `PLAN_ETAPA_2.md` | Plan de la segunda etapa | ✅ en el ZIP |
-| `COMPETENCIA.md` | Mercado, pros y contras | ✅ en el ZIP |
-| `screenshots/` (20 PNG) | Capturas paso a paso de la corrida 5 | ✅ en el ZIP |
-| `demo-ui-completo.webm` | Video del recorrido completo (11 MB) | ✅ en el ZIP |
-| Repo de GitHub | Código fuente (MIT) | link arriba |
+- **Evidencia tipo A por entregable** (enlaces verificables): contrato y
+  transacciones en stellar.expert, commits de GitHub, la URL pública de la app.
+  Nuestras corridas tienen 42 transacciones con hash y link.
+- **Testnet se puede reiniciar**: por eso además dejamos capturas de cada paso y
+  los scripts en `scripts/` que repiten el flujo.
+- **Nada de claves ni datos personales** en la carpeta. Los accesos de prueba de
+  la revisora se pasan por el canal habitual, nunca en la carpeta.
+- **Sólo evidencia de este Instaward.** Lo anterior al SOW no cuenta.
 
-## Puntos a aclarar si preguntan
+## Mensaje para mandar con el enlace
 
-1. **Comisión:** la comercial es 0,5 % (`fee_bps = 50`). Las corridas 1 a 4 se
-   hicieron sobre el contrato anterior, que quedó en 0,05 % porque la clave de su
-   admin no está disponible; por eso el 16/11 se redesplegó el mismo código con
-   0,5 % y la app apunta a ese contrato. La corrida 5 usa el contrato nuevo.
-2. **No custodial:** el dinero va de la wallet del garante al contrato Soroban.
-   Safexy no custodia fondos ni guarda claves de usuarios.
-3. **Honorario de gestión:** es un dato informativo que vive fuera del escrow, lo
-   factura cada inmobiliaria o institución. No altera `locked` ni `funded`.
+```
+Hola, comparto la carpeta de evidencias de nuestro Instaward.
+Proyecto y país: Safexy, Argentina
+Instaward: 1.º
+Fecha exacta del depósito: [AAAA-MM-DD]
+Carpeta: [enlace]
+Entregables listos: 3 de 3
+Pendientes: ninguno
+```
+
+## Enlaces principales
+
+- App: https://rental-guarantee-stellar.vercel.app
+- Repo: https://github.com/Ber254/stellar-rental-guarantee
+- Contrato (vigente, `fee_bps = 50`): `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
+- Reporte de verificación: `MD/VERIFICATION.md`
+- Guía para la revisora: `MD/GUIA_REVISORA.md`
