@@ -20,7 +20,7 @@ Deadline: Mon Dec 7, 11:59 PM (Mexico City time).
 | --- | --- | --- |
 | Full name | Bernardo Foco | Guillermo Fernando Farfan Romero |
 | Email | bernardofoco@gmail.com | fernando.farfan16@gmail.com |
-| Telegram | @Berna_F | [COMPLETAR] |
+| Telegram | @Berna_F | @churrasco21 |
 | Role | Founder / Business & partnerships | Tech lead / Smart contracts & backend |
 
 ## 03 · Is your project a fit?
