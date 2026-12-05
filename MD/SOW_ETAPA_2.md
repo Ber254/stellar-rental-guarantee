@@ -2,10 +2,10 @@
 
 **Safexy Core: la garantía de alquiler como servicio embebible.**
 
-Borrador para la segunda ronda de Instaward. Está armado con la misma estructa
-del SOW 1 para que se pueda copiar al formulario. **Ojo con el alcance:** en el
-SOW 1 dejamos explícito que mainnet con dinero real y la auditoría externa no
-entran en 30 días — este borrador respeta eso.
+Versión en español de la propuesta ya redactada en
+`MD/INSTAWARD2_APPLICATION_EN.md` (aplicación al cohort de **diciembre 2026**,
+deadline **07/12**). Si hay diferencias, **manda el documento en inglés**: es el
+que está armado campo por campo para el formulario.
 
 ---
 
@@ -45,26 +45,25 @@ referencia, no como único canal.
 | --- | --- | --- |
 | **Deliverable 1 — Safexy Core API en sandbox** | API headless sobre testnet con los cuatro movimientos del ciclo de garantía (crear, depositar, probar devolución, extender) más webhooks firmados con reintentos, autenticación por API key con scopes por socio y documentación con ejemplos request/response. | Convierte una app en infraestructura: cualquier producto puede ofrecer la garantía sin reimplementar el escrow ni las reglas. |
 | **Deliverable 2 — Integración piloto** | Una fintech, billetera o inmobiliaria ejecuta entre 5 y 10 garantías reales en testnet a través de la API, dentro de su propio flujo, con tiempos y fricción medidos. | Prueba que el modelo B2B funciona fuera del equipo, que es la hipótesis de esta etapa. |
-| **Deliverable 3 — Kit de integración y preparación de mainnet** | Manual de integración para el socio, auditoría interna del contrato, y checklist de operación de mainnet con respaldo de claves (lección aplicada del primer Instaward). | Sin esto la próxima etapa (mainnet + SCF Build) vuelve a empezar de cero. |
+| **Deliverable 3 — Revisión de seguridad y mainnet** | Revisión de seguridad publicada del contrato y de la ruta de firma (análisis estático, tests de invariantes, revisión de la validación de autorización XDR, runbook de claves), cada hallazgo corregido con su commit, y el contrato desplegado en mainnet con la transacción publicada. **Sin fondos reales de usuarios en este sprint.** | Sin esto la próxima etapa (SCF Build con dinero real) vuelve a empezar de cero. |
 
 ### Out-of-Scope
 
-1. **Mainnet con dinero real** — requiere revisión de seguridad externa y
-   claridad regulatoria previas; sigue sin ser responsable dentro de 30 días.
-2. **Auditoría externa del contrato** — tiene su propio presupuesto y proceso.
+1. **Manejo de fondos reales o garantías reales en mainnet** — requiere KYC,
+   claridad regulatoria y una auditoría externa certificada, financiada aparte.
+   El deploy del contrato a mainnet sí entra, siempre que no mueva fondos.
+2. **Certificación de seguridad de terceros** — publicamos nuestra propia revisión.
 3. **Estructuración legal o regulatoria** — workstream paralelo.
 4. **Marketing y adquisición de usuarios** — depende de lo que demuestre este
    sprint.
 
 ### 4.2 Budget Request
 
-**USD 4.000** — dos personas durante 30 días: (1) API + webhooks + autenticación
-y documentación; (2) integración con el socio piloto y medición; (3) auditoría
-interna y checklist de mainnet. No incluye auditoría externa ni legal.
-
-> Decisión pendiente: se puede pedir hasta **5.000** (tope por Instaward).
-> Pedir 4.000 deja 6.000 disponibles para una tercera ronda y se lee más
-> acotado que el primer sprint.
+**USD 5.000** (tope por Instaward) — dos personas durante 30 días: (1) API +
+webhooks + autenticación y documentación; (2) integración con el socio piloto y
+medición; (3) revisión de seguridad, correcciones y deploy del contrato a
+mainnet. No incluye auditoría externa certificada ni legal. Reparto por
+entregable en `MD/INSTAWARD2_APPLICATION_EN.md`.
 
 ## 5. 30-Day Execution Plan & Timeline
 
