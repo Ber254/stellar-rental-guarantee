@@ -41,7 +41,7 @@ Deadline: Mon Dec 7, 11:59 PM (Mexico City time).
 | --- | --- |
 | **GitHub repository** | https://github.com/Ber254/stellar-rental-guarantee |
 | **Team Stellar wallet (starts with G)** | GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA |
-| **Requested amount (USD)** | 5000 |
+| **Requested amount (USD)** | 5,000 USD (paid in XLM to the team wallet) |
 | **Suggested sprint start date** | 15/12/2026 |
 | **SOW file** | `SAFEXY-SOW-Stage2-EN.docx` (generated from this document) |
 | **Other documents** | https://github.com/Ber254/stellar-rental-guarantee/blob/main/MD/VERIFICATION.md |
