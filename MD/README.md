@@ -19,6 +19,7 @@ cambiar una decisión funcional, actualizarlos y anotarlo en `CHANGELOG.md`.
 | `ARCHITECTURE_CURRENT.md` | Análisis del sistema tal como está hoy y qué se reutiliza. |
 | `FUNDING.md` | Funding-readiness package: camino a Instaward/SCF, deck, roadmap y evidencia en testnet. |
 | `PLAN_ETAPA_2.md` | Plan de la segunda etapa: de producto a infraestructura (Safexy Core), entregables, métricas y ask. |
+| `SOW_ETAPA_2.md` | Borrador del SOW para el segundo Instaward (Safexy Core), listo para el formulario. |
 | `COMPETENCIA.md` | Qué hay hoy para garantizar un alquiler: caución, fianza, depósito, y en blockchain. Con pros y contras del modelo. |
 | `VERIFICATION.md` | Reporte consolidado de evidencia on-chain (42 tx con links a stellar.expert) y walkthrough de la demo pública (Semanas 1–4 Instaward). |
 | `CHANGELOG.md` | Decisiones funcionales, con fecha. |
