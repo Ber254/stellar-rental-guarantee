@@ -7,6 +7,7 @@ cambiar una decisión funcional, actualizarlos y anotarlo en `CHANGELOG.md`.
 | Documento | Contiene |
 | --- | --- |
 | `PRODUCT.md` | Qué es SAFEXY, para quién, y qué NO es. |
+| `HANDOFF_DEVIN.md` | Brief de entrada para un agente nuevo: estado del proyecto, qué hacer, invariantes y convenciones. |
 | `USERS.md` | Usuario, alias, perfil, identidad interna vs. máscara legible. |
 | `USER_FLOWS.md` | Flujos paso a paso: crear, aceptar, devolver, extender, vencer. |
 | `GUARANTEES.md` | La garantía como entidad: campos, roles, vigencia, montos. |
