@@ -7,6 +7,7 @@ import { createSession, hashPassword } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { isValidEd25519PublicKey } from "@/lib/stellar/strkey";
 import { badRequest, conflict } from "@/lib/services/errors";
 
 const schema = z.object({
@@ -18,6 +19,7 @@ const schema = z.object({
   stellarAddress: z
     .string()
     .regex(/^G[A-Z2-7]{55}$/)
+    .refine(isValidEd25519PublicKey, "Invalid Stellar address")
     .optional()
     .or(z.literal("")),
 });

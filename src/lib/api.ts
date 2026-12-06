@@ -27,8 +27,15 @@ export function errorResponse(error: unknown): Response {
     );
   }
   console.error(error);
-  // Never echo internal error messages (database, SDK, filesystem) back to the
-  // client: they leak implementation details and schema names.
+  // A malformed id in the URL surfaces as a database type error. Answer 404 so
+  // the endpoint never reveals whether a row exists, and never echo internals.
+  const detail = error instanceof Error ? error.message : "";
+  if (/invalid input syntax for type uuid/i.test(detail)) {
+    return Response.json(
+      { error: "Not found", code: "contractNotFound" },
+      { status: 404 },
+    );
+  }
   return Response.json(
     { error: "Unexpected error", code: "unexpected" },
     { status: 500 },

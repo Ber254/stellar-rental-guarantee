@@ -525,6 +525,22 @@ Quedan pendientes, priorizados en el informe: transacción de base de datos en
 sesiones, validación de UUID y checksum StrKey, `CHECK` constraints, unificación
 de la expiración y HMAC en el webhook de notificaciones.
 
+**Segunda ronda (mismo día).** Se cerraron además:
+
+- **`applyStep` es atómico**: todo paso on-chain corre dentro de
+  `db.transaction`, incluido `setStatus`. Un fallo a mitad hace rollback
+  completo en vez de dejar la base a medias.
+- **Rate limiting** en `accept`, `reject`, `cancel`, `POST /onchain` y el GET
+  público de aliases.
+- **`id` inválido responde 404** en vez de un error de Postgres.
+- **Checksum StrKey** en las tres validaciones de direcciones del servidor.
+- **Firma HMAC** en el webhook de notificaciones (`x-safexy-signature`).
+
+Sólo quedan abiertos, con su esfuerzo estimado en `AUDIT_2026-12.md`: las
+`CHECK` constraints, la revocación de sesiones, la unificación de la expiración,
+la validación del TLS de Neon y la concentración de la clave de plataforma (que
+es de diseño, no un bug).
+
 También se reescribió `MD/ARCHITECTURE_CURRENT.md`: describía el refactor
 previo (6 pasos, referencias `RG-`, link de invitación) como si fuera el estado
 actual, cuando ese refactor ya está completo.

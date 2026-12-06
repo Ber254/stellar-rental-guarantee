@@ -322,10 +322,25 @@ function planStep(ctx: Context, step: ChainStep, payload: StepPayload): () => Co
   }
 }
 
-async function setStatus(contract: RentalContract, status: RentalContract["status"]) {
+/**
+ * Minimal write executor: the plain `db` outside a transaction, or the `trx`
+ * handle inside one. Every state write in a chain step must go through it so a
+ * half-applied step can never be committed.
+ */
+type Executor = {
+  insert: typeof db.insert;
+  update: typeof db.update;
+  delete: typeof db.delete;
+};
+
+async function setStatus(
+  executor: Executor,
+  contract: RentalContract,
+  status: RentalContract["status"],
+) {
   if (contract.status === status) return;
   assertTransition(contract.status, status);
-  await db
+  await executor
     .update(rentalContracts)
     .set({ status, updatedAt: new Date() })
     .where(eq(rentalContracts.id, contract.id));
@@ -335,47 +350,48 @@ async function applyStep(
   ctx: Context,
   step: ChainStep,
   payload: StepPayload,
-  tx: { hash: string | null; ledger?: number; simulated: boolean },
+  chain: { hash: string | null; ledger?: number; simulated: boolean },
 ) {
   const { contract, guarantee, user, role } = ctx;
   const now = new Date();
   const other =
     role === "GUARANTOR" ? contract.landlordId : contract.guarantorId;
 
-  await db.insert(blockchainTransactions).values({
+  await db.transaction(async (trx) => {
+  await trx.insert(blockchainTransactions).values({
     contractId: contract.id,
     kind: TX_KIND[step],
     status: "SUCCESS",
-    txHash: tx.hash,
-    ledger: tx.ledger ?? null,
+    txHash: chain.hash,
+    ledger: chain.ledger ?? null,
     network: serverEnv.stellarNetwork(),
-    simulated: tx.simulated,
+    simulated: chain.simulated,
     sourceAddress: ctx.wallet || null,
   });
 
   switch (step) {
     case "create": {
-      await db
+      await trx
         .update(guarantees)
         .set({
           sorobanContractId: serverEnv.sorobanContractId() || null,
-          simulated: tx.simulated,
+          simulated: chain.simulated,
         })
         .where(eq(guarantees.id, guarantee.id));
       break;
     }
     case "fund": {
-      await db
+      await trx
         .update(guarantees)
         .set({
           status: "LOCKED",
           fundedAt: now,
           lockedAmount: contract.guaranteeAmount,
           fundedAmount: contract.guaranteeAmount,
-          simulated: tx.simulated,
+          simulated: chain.simulated,
         })
         .where(eq(guarantees.id, guarantee.id));
-      await setStatus(contract, "ACTIVE");
+      await setStatus(trx, contract, "ACTIVE");
       await notify(other, contract.id, "GUARANTEE_FUNDED", {
         amount: formatUsdc(contract.guaranteeAmount),
         reference: contract.reference,
@@ -383,11 +399,11 @@ async function applyStep(
       break;
     }
     case "cancel": {
-      await db
+      await trx
         .update(guarantees)
         .set({ status: "CANCELLED", lockedAmount: "0" })
         .where(eq(guarantees.id, guarantee.id));
-      await setStatus(contract, "CANCELLED");
+      await setStatus(trx, contract, "CANCELLED");
       await notify(other, contract.id, "GUARANTEE_CANCELLED_UNFUNDED", {
         name: user.name,
         reference: contract.reference,
@@ -399,7 +415,7 @@ async function applyStep(
       const current = await openProposal(contract.id);
       const previousRound = await lastProposalRound(contract.id);
       if (current) {
-        await db
+        await trx
           .update(proposals)
           .set({ status: "SUPERSEDED" })
           .where(eq(proposals.id, current.id));
@@ -417,7 +433,7 @@ async function applyStep(
           round: previousRound + 1,
         })
         .returning();
-      await db.insert(proposalActions).values({
+      await trx.insert(proposalActions).values({
         proposalId: created.id,
         actorId: user.id,
         actorRole: role,
@@ -428,7 +444,7 @@ async function applyStep(
         contract.status === "RETURN_REQUESTED" || contract.status === "NEGOTIATION"
           ? "NEGOTIATION"
           : "RETURN_REQUESTED";
-      await setStatus(contract, nextStatus);
+      await setStatus(trx, contract, nextStatus);
       await notify(other, contract.id, "RETURN_REQUESTED", {
         name: user.name,
         toGuarantor: formatUsdc(proposal.toGuarantor),
@@ -443,18 +459,18 @@ async function applyStep(
       if (current.proposedBy === user.id) {
         throw forbidden("You cannot accept your own proposal", "cannotAcceptOwnProposal");
       }
-      await db
+      await trx
         .update(proposals)
         .set({ status: "ACCEPTED" })
         .where(eq(proposals.id, current.id));
-      await db.insert(proposalActions).values({
+      await trx.insert(proposalActions).values({
         proposalId: current.id,
         actorId: user.id,
         actorRole: role,
         action: "ACCEPT",
       });
       const fee = feeForStroops(toStroops(current.toGuarantor));
-      await db.insert(agreements).values({
+      await trx.insert(agreements).values({
         contractId: contract.id,
         proposalId: current.id,
         toGuarantor: current.toGuarantor,
@@ -463,7 +479,7 @@ async function applyStep(
         guarantorAcceptedAt: role === "GUARANTOR" || current.proposedByRole === "GUARANTOR" ? now : null,
         landlordAcceptedAt: role === "LANDLORD" || current.proposedByRole === "LANDLORD" ? now : null,
       });
-      await setStatus(contract, "AGREED");
+      await setStatus(trx, contract, "AGREED");
       await notify(other, contract.id, "RETURN_APPROVED", {
         name: user.name,
         reference: contract.reference,
@@ -474,18 +490,18 @@ async function applyStep(
       const current = await openProposal(contract.id);
       if (!current) throw badRequest("There is no proposal to reject", "noSettlementToReject");
       const reason = proposePayloadSchema.shape.reason.optional().parse(payload.propose?.reason);
-      await db
+      await trx
         .update(proposals)
         .set({ status: "REJECTED" })
         .where(eq(proposals.id, current.id));
-      await db.insert(proposalActions).values({
+      await trx.insert(proposalActions).values({
         proposalId: current.id,
         actorId: user.id,
         actorRole: role,
         action: "REJECT",
         note: reason || null,
       });
-      await setStatus(contract, restingStatus(contract));
+      await setStatus(trx, contract, restingStatus(contract));
       await notify(other, contract.id, "RETURN_REJECTED", {
         name: user.name,
         reference: contract.reference,
@@ -502,7 +518,7 @@ async function applyStep(
       const paidOut = toStroops(agreement?.toGuarantor ?? "0") + toStroops(agreement?.toLandlord ?? "0");
       const newLocked = lockedOf(guarantee) ? toStroops(lockedOf(guarantee)) - paidOut : 0n;
 
-      await db
+      await trx
         .update(guarantees)
         .set({
           lockedAmount: fromStroops(newLocked),
@@ -512,20 +528,20 @@ async function applyStep(
         .where(eq(guarantees.id, guarantee.id));
 
       if (agreement) {
-        await db
+        await trx
           .update(agreements)
           .set({ executedAt: now })
           .where(eq(agreements.id, agreement.id));
       }
 
       if (ctx.pendingExtension) {
-        await db
+        await trx
           .update(extensions)
           .set({ status: "CANCELLED", resolvedAt: now })
           .where(eq(extensions.id, ctx.pendingExtension.id));
       }
 
-      await setStatus(contract, newLocked <= 0n ? "COMPLETED" : restingStatus(contract));
+      await setStatus(trx, contract, newLocked <= 0n ? "COMPLETED" : restingStatus(contract));
       await notify(other, contract.id, "RETURN_EXECUTED", {
         reference: contract.reference,
       });
@@ -549,7 +565,7 @@ async function applyStep(
           status: "ACCEPTED",
         })
         .returning();
-      await db.insert(agreements).values({
+      await trx.insert(agreements).values({
         contractId: contract.id,
         proposalId: created.id,
         toGuarantor: returnAmount,
@@ -559,7 +575,7 @@ async function applyStep(
         executedAt: now,
       });
 
-      await db
+      await trx
         .update(guarantees)
         .set({
           lockedAmount: fromStroops(newLocked),
@@ -569,13 +585,13 @@ async function applyStep(
         .where(eq(guarantees.id, guarantee.id));
 
       if (ctx.pendingExtension) {
-        await db
+        await trx
           .update(extensions)
           .set({ status: "CANCELLED", resolvedAt: now })
           .where(eq(extensions.id, ctx.pendingExtension.id));
       }
 
-      await setStatus(contract, newLocked <= 0n ? "COMPLETED" : restingStatus(contract));
+      await setStatus(trx, contract, newLocked <= 0n ? "COMPLETED" : restingStatus(contract));
       await notify(other, contract.id, "RETURN_UNILATERAL", {
         name: user.name,
         amount: formatUsdc(returnAmount),
@@ -591,13 +607,13 @@ async function applyStep(
 
       const existing = await pendingExtension(contract.id);
       if (existing) {
-        await db
+        await trx
           .update(extensions)
           .set({ status: "CANCELLED", resolvedAt: now })
           .where(eq(extensions.id, existing.id));
       }
 
-      await db.insert(extensions).values({
+      await trx.insert(extensions).values({
         contractId: contract.id,
         proposedNewEndDate: new Date(ext.newEndDate),
         proposedNewAmount: ext.newAmount,
@@ -623,12 +639,12 @@ async function applyStep(
       const newLocked = lockedStroops - refund + topUp;
       const newFunded = toStroops(guarantee.fundedAmount ?? guarantee.amount) + topUp;
 
-      await db
+      await trx
         .update(extensions)
         .set({ status: "ACCEPTED", refundAmount: fromStroops(refund), resolvedAt: now })
         .where(eq(extensions.id, pending.id));
 
-      await db
+      await trx
         .update(guarantees)
         .set({
           lockedAmount: fromStroops(newLocked),
@@ -637,7 +653,7 @@ async function applyStep(
         })
         .where(eq(guarantees.id, guarantee.id));
 
-      await db
+      await trx
         .update(rentalContracts)
         .set({
           endDate: pending.proposedNewEndDate,
@@ -652,13 +668,13 @@ async function applyStep(
           toStroops(ctx.openProposal.toLandlord) >
           newLocked
       ) {
-        await db
+        await trx
           .update(proposals)
           .set({ status: "SUPERSEDED" })
           .where(eq(proposals.id, ctx.openProposal.id));
       }
 
-      await setStatus({ ...contract }, newLocked <= 0n ? "COMPLETED" : "ACTIVE");
+      await setStatus(trx, { ...contract }, newLocked <= 0n ? "COMPLETED" : "ACTIVE");
       await notify(other, contract.id, "EXTENSION_ACCEPTED", {
         name: user.name,
         reference: contract.reference,
@@ -668,7 +684,7 @@ async function applyStep(
     case "extend-cancel": {
       const pending = await pendingExtension(contract.id);
       if (!pending) throw badRequest("There is no extension to cancel", "noExtensionPending");
-      await db
+      await trx
         .update(extensions)
         .set({ status: "CANCELLED", resolvedAt: now })
         .where(eq(extensions.id, pending.id));
@@ -679,6 +695,7 @@ async function applyStep(
       break;
     }
   }
+  });
 }
 
 /**

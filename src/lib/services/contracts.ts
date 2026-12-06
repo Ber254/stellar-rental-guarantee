@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 
 import { and, desc, eq, or } from "drizzle-orm";
 import { sql } from "drizzle-orm";
@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { isValidAlias, normalizeAlias } from "@/lib/alias";
 import { isPastAcceptanceDeadline } from "@/lib/business-rules";
+import { isValidEd25519PublicKey } from "@/lib/stellar/strkey";
 import { db } from "@/lib/db";
 import {
   agreements,
@@ -30,12 +31,19 @@ import { badRequest, forbidden, notFound } from "./errors";
 
 const STELLAR_ADDRESS = /^G[A-Z2-7]{55}$/;
 
+/** Shape regex plus StrKey checksum: a mistyped wallet is a form error, not a
+ * failed signature later on. */
+export const stellarAddressSchema = z
+  .string()
+  .regex(STELLAR_ADDRESS, "Invalid Stellar address")
+  .refine(isValidEd25519PublicKey, "Invalid Stellar address");
+
 export const createContractSchema = z
   .object({
     landlordAlias: z.string().min(3).max(30),
     propertyLabel: z.string().min(2).max(120).optional().or(z.literal("")),
     propertyAddress: z.string().min(4).max(240).optional().or(z.literal("")),
-    guarantorWallet: z.string().regex(STELLAR_ADDRESS, "Invalid Stellar address"),
+    guarantorWallet: stellarAddressSchema,
     guaranteeAmount: z
       .string()
       .regex(/^\d+(\.\d{1,7})?$/, "Invalid amount")
@@ -569,10 +577,26 @@ export async function notify(
 
   const webhookUrl = process.env.NOTIFICATION_WEBHOOK_URL;
   if (webhookUrl) {
+    const body = JSON.stringify({
+      userId,
+      contractId,
+      kind,
+      data,
+      timestamp: new Date().toISOString(),
+    });
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    const secret = process.env.NOTIFICATION_WEBHOOK_SECRET;
+    if (secret) {
+      // Proves the payload came from this deployment: the receiver rejects
+      // anything without a matching `x-safexy-signature`.
+      headers["x-safexy-signature"] = createHmac("sha256", secret)
+        .update(body)
+        .digest("hex");
+    }
     void fetch(webhookUrl, {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ userId, contractId, kind, data, timestamp: new Date().toISOString() }),
+      headers,
+      body,
     }).catch(() => {});
   }
 }

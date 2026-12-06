@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { guarantees, rentalContracts } from "@/lib/db/schema";
 import { isChainConfigured, serverEnv } from "@/lib/env";
 import { fromStroops } from "@/lib/money";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getContractDetail } from "@/lib/services/contracts";
 import { quoteFee, readGuarantee } from "@/lib/stellar/guarantee-contract";
 
@@ -107,11 +108,14 @@ export async function GET(
 }
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const user = await requireUser();
+    // This one rewrites the guarantee state from what the chain reports, so it
+    // is rate limited harder than the read-only GET above.
+    enforceRateLimit(request, "contracts:onchain-sync", 20, 60_000);
     const { id } = await params;
     const data = await inspectOnChain(id, user.id, true);
     return Response.json(data);

@@ -5,9 +5,13 @@ import { errorResponse } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { rentalContracts, users } from "@/lib/db/schema";
+import { isValidEd25519PublicKey } from "@/lib/stellar/strkey";
 
 const schema = z.object({
-  stellarAddress: z.string().regex(/^G[A-Z2-7]{55}$/, "Invalid Stellar address"),
+  stellarAddress: z
+    .string()
+    .regex(/^G[A-Z2-7]{55}$/, "Invalid Stellar address")
+    .refine(isValidEd25519PublicKey, "Invalid Stellar address"),
 });
 
 export async function POST(request: Request) {

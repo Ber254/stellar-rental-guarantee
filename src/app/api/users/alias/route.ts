@@ -3,10 +3,14 @@ import { z } from "zod";
 import { errorResponse } from "@/lib/api";
 import { isAliasAvailable, isValidAlias, normalizeAlias, setAlias } from "@/lib/alias";
 import { getCurrentUser, requireUser } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { badRequest, conflict } from "@/lib/services/errors";
 
 export async function GET(request: Request) {
   try {
+    // Public by design (the sign-up form checks availability before there is a
+    // session), so it is rate limited to slow down alias enumeration.
+    enforceRateLimit(request, "users:alias", 30, 60_000);
     const user = await getCurrentUser();
     const raw = new URL(request.url).searchParams.get("alias") ?? "";
     const alias = normalizeAlias(raw);
