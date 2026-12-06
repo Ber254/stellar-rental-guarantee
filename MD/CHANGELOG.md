@@ -480,6 +480,25 @@ cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
   `MD/screenshots/ui-run/`, hashes en `MD/VERIFICATION.md` (Run 5).
 - Guía para la revisora en lenguaje simple: `MD/GUIA_REVISORA.md`.
 
+## 2026-12-06 — Aplicación al Instaward 2 (cohort de diciembre)
+
+- **Aplicación enviada** al cohort de diciembre de Instawards LATAM
+  (formulario de BAF) y recibida con confirmación por mail al contacto
+  principal. Deadline era el 07/12; se mandó el 06/12.
+- **Alcance pedido — Safexy Core:** (1) API headless en testnet con sandbox,
+  API keys por socio y webhooks firmados; (2) piloto con una institución, con
+  5 a 10 garantías reales ejecutadas por fuera del equipo; (3) revisión de
+  seguridad publicada del contrato y de la ruta de firma, con deploy a mainnet
+  **sin fondos reales**.
+- **Monto:** hasta 5.000 USD pagos en **XLM** a la wallet del equipo
+  (`GCDC…KAKA`, misma que el Instaward 1). Reparto 2.000 / 1.500 / 1.500.
+- Sprint sugerido a partir del 15/12/2026. Próximo paso declarado: SCF Build.
+- Documentos: `MD/INSTAWARD2_APPLICATION_EN.md` (respuestas campo por campo,
+  todo en inglés porque SDF lo exige) y `MD/SOW_ETAPA_2.md` (versión en
+  español). SOW adjunto: `SAFEXY-SOW-Stage2-EN.docx`.
+- Siguiente paso del proceso: BAF revisa, conecta con Daniela para ajustar el
+  sprint, y recién ahí va a SDF para la decisión final.
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el
