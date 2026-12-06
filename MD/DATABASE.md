@@ -58,9 +58,10 @@ no se usa porque no soporta transacciones.
    sistema — evita duplicar el concepto de "acuerdo de reparto".
 5. ~~Nueva tabla `extensions`~~ Hecho: `contract_id`, nuevo período, nuevo
    monto, `top_up_amount`, `refund_amount`, estado.
-6. `notifications.kind` agregado (tipado, ver enum `notification_kind`), pero
-   `title`/`body` todavía se guardan como texto ya renderizado en inglés — la
-   traducción del aviso según `kind` queda pendiente.
+6. `notifications.kind` (enum `notification_kind`) + `notifications.data`
+   (jsonb, migración `0002`): el aviso se traduce al leerlo, en el idioma de
+   quien lo lee. `title`/`body` quedan sólo para avisos viejos y ya no se
+   escriben.
 7. Índices por `guarantor_id` y `landlord_id`, más uno por `alias`. Hecho.
 
 Migración: `drizzle/0001_safexy_model_v2.sql`, generada con
@@ -70,6 +71,21 @@ reales que proteger (demo/testnet), así que es la opción más simple y
 explícita. Aplicarla sobre una base con datos de demo previos requiere una
 base vacía o limpiar `rental_contracts`/`guarantees` antes, porque
 `guarantor_id` se agrega `NOT NULL` sin default.
+
+## Migraciones
+
+| Migración | Qué hace |
+| --- | --- |
+| `0000_legal_genesis` | Esquema inicial. |
+| `0001_safexy_model_v2` | Modelo SAFEXY: alias, roles por garantía, extensiones, estados nuevos. |
+| `0002_notifications_data_kind` | Avisos tipados (`kind` + `data`). |
+| `0003_giant_eternals` | Honorario de gestión de la inmobiliaria. |
+| `0004_db_check_constraints` | 17 `CHECK` constraints (se crean `NOT VALID` y se validan; si una fila vieja no cumple, queda sin validar y el build lo informa). |
+| `0005_users_session_version` | `users.session_version` para revocar sesiones al cerrar sesión. |
+| `0006_invite_token_optional` | `invite_token` admite `NULL` (ya no se genera). |
+
+Corren en cada build de Vercel (`scripts/migrate.ts`), que además informa si
+alguna `CHECK` constraint quedó sin validar.
 
 ## Reglas
 

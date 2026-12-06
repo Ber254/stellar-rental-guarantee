@@ -59,6 +59,10 @@ with `fee_bps = 5`, which in turn replaced
 `MD/BLOCKCHAIN.md`). The treasury account needs the USDC trustline to receive
 the fee.
 
+On testnet the admin is the `platform` key, the same one the server uses; the
+build accepts it with a warning. On mainnet the admin must be a separate 2-of-2
+multisig account and the build fails otherwise: follow `MD/CLAVES.md`.
+
 ## 4. App configuration
 
 In `.env.local` (and in Vercel for a deployed environment):
@@ -74,6 +78,7 @@ STELLAR_USDC_CONTRACT_ID=<asset contract address>
 SOROBAN_CONTRACT_ID=<escrow contract address>
 PLATFORM_SECRET_KEY=<platform secret>
 DEMO_SIGNER_SECRETS=<guarantor secret>,<landlord secret>   # scripted demo only
+STELLAR_SPONSOR_FEES=true                                  # optional: platform pays fee bumps
 ```
 
 Leaving the three chain variables empty keeps the app in simulated demo mode.

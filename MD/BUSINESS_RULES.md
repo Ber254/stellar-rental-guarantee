@@ -77,12 +77,9 @@ a `Closed` sólo cuando llega a 0. No hay ciclo cerrar-y-recrear ni
 fragmentación del historial on-chain — ver `BLOCKCHAIN.md` para la interfaz
 completa y la verificación en testnet.
 
-Pendiente: el cliente TypeScript (`src/lib/stellar/guarantee-contract.ts`) y
-los servicios de la app todavía apuntan a la interfaz v1
-(`create_guarantee`/`propose_distribution`/`release_funds` sobre
-`tenant`/`landlord`) y al contrato viejo. Migrarlos a la interfaz v2 es el
-siguiente paso antes de poder ofrecer devoluciones parciales reales desde la
-UI.
+El cliente TypeScript (`src/lib/stellar/guarantee-contract.ts`) y los
+servicios de la app usan la interfaz v2, y las devoluciones parciales reales
+desde la UI están verificadas en testnet (`VERIFICATION.md`, corrida 5).
 
 ## Contradicciones con el comportamiento original (resueltas)
 
@@ -91,7 +88,7 @@ UI.
 | Quien pone el dinero es el garante | Lo pone el `tenant` (inquilino) y lo crea él | Rol renombrado a `guarantor` en DB, contrato y UI | Hecho |
 | Contraparte por alias | Por token de invitación en un link | `landlordAlias` resuelve a un `user_id` existente al crear; ya no hay invitación por link | Hecho |
 | Rechazo con motivo | No existe rechazo de la invitación | Estado `REJECTED` + `rejection_reason` obligatorio | Hecho |
-| Expiración automática al mes | No existe | Chequeo perezoso (`applyPendingExpiry`) + `expireStaleContracts` barrida diariamente por `/api/cron/expire` (Vercel Cron) | Hecho |
+| Expiración automática al mes | No existe | Una sola regla (`expireDue`) aplicada al abrir la garantía y por el barrido diario de `/api/cron/expire` (Vercel Cron), re-chequeada en SQL dentro de una transacción | Hecho |
 | Comisión 0,5 % | No hay comisión | Cobrada on-chain (`fee_bps = 50`) y reflejada off-chain (`agreements.fee_amount`) | Hecho |
 | Devolución unilateral del locador | Sólo el tenant puede pedir la devolución | `return_to_guarantor` / paso `return-unilateral` | Hecho |
 | Extensión | No existe | `propose_extension`/`accept_extension`/`cancel_extension`, con top-up o devolución de la diferencia | Hecho |

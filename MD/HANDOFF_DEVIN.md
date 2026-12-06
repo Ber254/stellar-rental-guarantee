@@ -35,7 +35,7 @@ Puntos que definen el producto:
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
 | **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela (chapter lead) → decisión de SDF. Sprint sugerido desde el 15/12. Monto: **5.000 USD pagos en XLM** |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
-| **Auditoría** | 15 hallazgos: **14 corregidos** y 1 de diseño (ver `MD/AUDIT_2026-12.md`) |
+| **Auditoría** | 15 hallazgos, **15 resueltos** (ver `MD/AUDIT_2026-12.md`); decisión de claves en `MD/CLAVES.md` |
 
 ## 3. Qué hay que hacer (sprint del Instaward 2, 30 días)
 
@@ -49,7 +49,7 @@ Puntos que definen el producto:
 ## 4. Cómo está el código
 
 **Stack:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind 4 ·
-Drizzle ORM sobre Postgres (Neon) · Stellar SDK 17 + Freighter · contrato
+Drizzle ORM sobre Postgres (Neon, con `pg` y TLS validado) · Stellar SDK 17 + Freighter · contrato
 Soroban en Rust · Vitest · Vercel.
 
 **Puntos clave del backend:**
@@ -65,6 +65,10 @@ Soroban en Rust · Vitest · Vercel.
 - `src/lib/business-rules.ts` — `FEE_BPS = 50` y expiración a 30 días.
 - `src/lib/money.ts` — montos en **bigint con 7 decimales** (stroops). Nunca
   floats en el camino crítico.
+- `src/lib/db/pool-config.ts` — conexión única para app y scripts (`pg`; el
+  driver `neon-http` no se usa porque no soporta transacciones).
+- `scripts/check-key-separation.ts` — corre en cada build: en mainnet falla si
+  la clave del servidor es la admin del contrato.
 - `contracts/safexy-guarantee/` — contrato Soroban con 37 tests.
 
 **Comandos:**
@@ -79,7 +83,20 @@ vercel --prod --yes             # deploy (a veces tira "Not authorized": reinten
 ```
 
 **Base local de tests:** Postgres 18 en el puerto 5433, cluster temporal. Si no
-está levantada, los tests de integración se saltan solos.
+está levantada, los 14 tests de integración se saltan solos. Para correrlos:
+
+```bash
+PG="/c/Program Files/PostgreSQL/18/bin"
+"$PG/initdb.exe" -D /tmp/pgtest -U postgres -A trust -E UTF8
+"$PG/pg_ctl.exe" -D /tmp/pgtest -o "-p 5433" -l /tmp/pgtest.log start
+"$PG/psql.exe" -h 127.0.0.1 -p 5433 -U postgres -c "create database safexy_test"
+DATABASE_URL=postgres://postgres@127.0.0.1:5433/safexy_test npx tsx scripts/migrate.ts
+DATABASE_URL=postgres://postgres@127.0.0.1:5433/safexy_test npm test
+"$PG/pg_ctl.exe" -D /tmp/pgtest stop
+```
+
+`DATABASE_URL` por variable de entorno tiene prioridad sobre `.env.local`, que
+no se toca.
 
 ## 5. Invariantes que NO se pueden romper
 
@@ -103,6 +120,17 @@ De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
    claves viejas; falta compartirlo entre instancias).
 3. Eliminar las cuentas demo antes de manejar dinero real.
 
+Otros pendientes encontrados al revisar la documentación (2026-12-06):
+
+4. **No se avisa cuando termina el período** (`ACTIVE → EXPIRED`): no hay tipo
+   de notificación para ese caso. Los flujos lo describían como si existiera; se
+   corrigieron los documentos, falta decidir si se implementa.
+5. **Variables sobrantes en Vercel**: `SESSION_SECRET`,
+   `NEXT_PUBLIC_DEMO_MODE_ENABLED` y las `NEXT_PUBLIC_*` de red, contrato y USDC
+   no las lee el código (sólo `NEXT_PUBLIC_DEMO_MODE`). Se pueden borrar.
+6. `STELLAR_SPONSOR_FEES` está apagado en producción: un usuario real con su
+   propia wallet necesita XLM para las fees. Decidir antes del piloto.
+
 ## 7. Convenciones de trabajo
 
 - **Español rioplatense/LATAM** para producto y documentación; inglés sólo en
@@ -125,7 +153,8 @@ De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
 | Reglas de negocio | `MD/BUSINESS_RULES.md` |
 | Arquitectura actual | `MD/ARCHITECTURE_CURRENT.md` |
 | Auditoría y pendientes | `MD/AUDIT_2026-12.md` |
-| Contrato e invariantes | `MD/SMART_CONTRACT.md`, `MD/BLOCKCHAIN.md` |
+| Contrato e invariantes | `SMART_CONTRACT.md` (raíz), `MD/BLOCKCHAIN.md` |
+| Claves: quién firma qué, respaldo y mainnet | `MD/CLAVES.md` |
 | Evidencia on-chain | `MD/VERIFICATION.md` |
 | Plan y SOW de la etapa 2 | `MD/PLAN_ETAPA_2.md`, `MD/SOW_ETAPA_2.md` |
 | Aplicación al Instaward 2 | `MD/INSTAWARD2_APPLICATION_EN.md` |

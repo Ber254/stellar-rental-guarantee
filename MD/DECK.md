@@ -49,7 +49,7 @@ transacción real en stellar.expert.*
 - **USDC** vía Stellar Asset Contract: el depósito no se licúa.
 - **Freighter**: el usuario firma; la plataforma nunca guarda claves.
 
-*Mencionar: 33 tests del contrato, flujo verificado en testnet con tx reales.*
+*Mencionar: 37 tests del contrato, flujo verificado en testnet con tx reales.*
 
 ## Slide 6 — Cómo funciona el negocio
 

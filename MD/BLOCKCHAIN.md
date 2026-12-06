@@ -10,6 +10,8 @@
 - Tesorería de comisiones (testnet):
   `GCBM7PFRWJ2OKMPI26FK22ZKBNLR4UUSR76NY52FU2JWOAEV4LNKUZUB`; admin:
   `GDN67WXNNV6RJIYLBLP5FMP2QOYYID45LSC4ZADQM3ZMTRQ2Y57LUL7J`; `fee_bps = 50`.
+  En testnet la admin es la misma clave del servidor; en mainnet es una
+  multisig 2-de-2 aparte y el build lo exige (`CLAVES.md`).
 - Contrato anterior (mismo código, `fee_bps = 5`, evidencia de las semanas 1 y
   2): `CCAT2N5JSRUO2UJDB7RFSUG2FWUO2X77VJBSVLVTZI2VDZOSOYSH76LV`.
 - USDC de prueba: emisor
@@ -39,7 +41,10 @@ accept_extension(id)                                               // auth: loca
 cancel_extension(id, caller)
 set_treasury(treasury) / set_fee_bps(bps)                          // auth: admin
 propose_admin(new_admin) / accept_admin()                          // traspaso en dos pasos (MD/CLAVES.md)
-get_guarantee / get_settlement / get_agreement / get_extension / get_config / quote_fee
+set_arbiter(id, arbiter)                                           // auth: garante y locador (sin uso en la app)
+resolve_dispute(id, to_guarantor, to_landlord)                     // auth: árbitro designado (sin uso en la app)
+get_guarantee / get_settlement / get_agreement / get_extension / get_config
+get_pending_admin / get_arbiter / quote_fee
 ```
 
 Estados on-chain: `Pending → Active → Closed`, más `Cancelled`. `locked` es el

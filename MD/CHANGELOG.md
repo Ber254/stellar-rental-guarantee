@@ -596,6 +596,34 @@ o multisig antes de mainnet).
   hace una persona: pasos en `MD/CLAVES.md`.
 - La comisión no cambió (sigue en 0,5 %).
 
+## 2026-12-06 — Revisión completa de la documentación
+
+Se revisó cada documento vivo contra el código. Además de actualizar conteos y
+referencias, se corrigieron afirmaciones que ya no eran ciertas:
+
+- `MD/FAQ.md` decía que la comisión sobre 1000 USDC era 0,50 USDC: son
+  **5 USDC** (la página de la app ya lo tenía bien).
+- `STATUSES.md` describía los estados on-chain de la v1 y decía que
+  `Rechazada` y `Vencida` no existían; ahora refleja la v2 y las transiciones de
+  `contract-state.ts`.
+- `USER_FLOWS.md` y `GUARANTEES.md` decían que los fondos se bloquean al crear
+  la garantía: se bloquean cuando el garante deposita, después de la aceptación.
+  También se ajustaron los campos a las columnas reales.
+- `BUSINESS_RULES.md` decía que el cliente TypeScript seguía en la interfaz v1.
+- `DATABASE.md` decía que los avisos no se traducían; se agregó la lista de
+  migraciones.
+- `SMART_CONTRACT.md` listaba errores que no existen y omitía las funciones de
+  árbitro y de traspaso de admin.
+- `README.md`, `ARCHITECTURE.md`, `TESTNET.md` y `.env.example`: variables
+  faltantes (`STELLAR_SPONSOR_FEES`, webhook), qué corre en el build, conexión
+  con `pg`, revocación de sesiones y separación de claves.
+- Se documentó que el fee-bump está apagado en producción y que no hay aviso al
+  terminar el período (anotados como pendientes en el handoff).
+
+No se tocaron los documentos históricos (`VERIFICATION.md`, `ENTREGA_STELLAR.md`,
+`PLAN_ETAPA_2.md`, `SOW_ETAPA_2.md`, `INSTAWARD2_APPLICATION_EN.md` y las
+entradas viejas de este changelog).
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el

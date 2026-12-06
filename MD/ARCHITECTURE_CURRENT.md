@@ -7,7 +7,7 @@ análisis de seguridad ver `AUDIT_2026-12.md`; para las reglas de negocio,
 ## Stack
 
 Next.js 16 (App Router) + React 19 + TypeScript + Tailwind 4 · Drizzle ORM sobre
-Postgres (Neon) · Stellar SDK 17 + Freighter · contrato Soroban en Rust ·
+Postgres (Neon, con `pg` y TLS validado) · Stellar SDK 17 + Freighter · contrato Soroban en Rust ·
 Vitest · desplegado en Vercel.
 
 ## Estructura
@@ -40,7 +40,7 @@ src/lib/
   money.ts                    decimal ↔ stroops (7 decimales, bigint)
   rate-limit.ts               límite por IP y scope
   env.ts                      configuración y detección de modo demo
-  db/                         esquema Drizzle (12 tablas)
+  db/                         esquema Drizzle (12 tablas) y conexión (pool-config)
   i18n/                       diccionarios es/en, cookies de idioma y tema
   services/
     contracts.ts              negocio: alta, aceptación, rechazo, detalle,
@@ -52,20 +52,26 @@ src/lib/
                               firmado, fee-bump y envío
     network.ts                config de red, explorador y lecturas Horizon
     demo-signer.ts            firmante para la demo (sólo testnet)
+    key-separation.ts         regla: la clave del servidor no es la admin
 contracts/                    contrato Soroban (Rust) + 37 tests
-scripts/                      migraciones, siembra demo y flujos end-to-end
+scripts/                      migraciones, control de claves del build,
+                              siembra demo y flujos end-to-end
 ```
 
 ## Backend
 
 - **Autenticación**: `src/lib/auth.ts` — registro/login con bcrypt (cost 10),
   JWT firmado con `AUTH_SECRET`, cookie `rg_session` httpOnly de 7 días. Cada
-  request vuelve a leer el usuario de la base, así que borrar la cuenta
-  invalida la sesión.
+  request vuelve a leer el usuario de la base y compara la `session_version`
+  del token: cerrar sesión la incrementa e invalida todos los tokens anteriores,
+  y borrar la cuenta invalida la sesión.
 - **Negocio**: `src/lib/services/contracts.ts` — alta de garantía (crea
   propiedad opcional, referencia `SFX-AAAA-NNNNNN` con contador atómico y fila
   de garantía), aceptación/rechazo con motivo obligatorio, cancelación del
-  garante, detalle por usuario, expiración a los 30 días y notificaciones.
+  garante, detalle por usuario, expiración y notificaciones. La expiración es
+  una sola regla (`expireDue`) para la visita y el cron diario, re-chequeada en
+  SQL dentro de una transacción: nunca pisa una garantía que cambió de estado
+  y no duplica avisos.
 - **Roles por garantía**, no por usuario: la misma persona puede ser garante en
   una y locador en otra. Cada operación chequea el rol (`roleOf` +
   `requireContractParty`).
@@ -75,7 +81,9 @@ scripts/                      migraciones, siembra demo y flujos end-to-end
   `extend-propose`, `extend-accept`, `extend-cancel`). Funciona en dos fases:
   `startStep` valida rol/estado y construye el XDR para que el usuario firme en
   su wallet; `completeStep` **re-valida el XDR firmado** contra la llamada
-  planeada (`assertMatchesCall`) antes de enviarlo.
+  planeada (`assertMatchesCall`) antes de enviarlo. El registro del resultado
+  (`applyStep`) corre en una transacción de base: se aplica entero o no se
+  aplica.
 - **Errores**: `AppError` con `ErrorCode` estable; la API serializa
   `{ error, code }` y el cliente traduce el código. Los errores inesperados se
   loggean en el servidor y vuelven genéricos.
@@ -87,9 +95,13 @@ scripts/                      migraciones, siembra demo y flujos end-to-end
 - `assertMatchesCall` es la barrera de seguridad: envelope v1, una sola
   operación, invocación al contrato correcto, función exacta, argumentos byte a
   byte, y auth entries que sólo autorizan al contrato de la garantía.
-- `buildFeeBumpXdr` + `submitSignedXdr`: la plataforma paga la fee de red para
-  que el usuario sólo necesite USDC. Reintenta `TRY_AGAIN_LATER` y espera la
-  confirmación.
+- `buildFeeBumpXdr` + `submitSignedXdr`: con `STELLAR_SPONSOR_FEES=true` la
+  plataforma paga la fee de red para que el usuario sólo necesite USDC (hoy
+  está apagado en producción: las cuentas demo tienen XLM). Reintenta
+  `TRY_AGAIN_LATER` y espera la confirmación.
+- **Claves**: la clave del servidor sólo paga fees, envía pagos ya acordados y
+  hace lecturas. La admin del contrato es otra cuenta (multisig 2-de-2 en
+  mainnet); cada build lo verifica. Ver `CLAVES.md`.
 - **Modo demo**: si falta configuración de cadena, el flujo completo corre
   off-chain y las operaciones se marcan `simulated`.
 
@@ -99,14 +111,16 @@ scripts/                      migraciones, siembra demo y flujos end-to-end
 `locked` monótono decreciente, sin doble liberación, devoluciones parciales
 sucesivas, extensión con top-up o devolución de diferencia, comisión
 `fee_bps` (techo 5 %) **sólo sobre lo devuelto al garante**, y consumo del
-`Agreement` antes de transferir (anti reentrancy). Incluye árbitro 2-de-3 y
-bumps de TTL. Ver `SMART_CONTRACT.md` y `BLOCKCHAIN.md`.
+`Agreement` antes de transferir (anti reentrancy). Incluye un árbitro
+designado por ambas partes (sin uso en la app), traspaso de admin en dos pasos
+y bumps de TTL. Ver `SMART_CONTRACT.md` y `BLOCKCHAIN.md`.
 
 ## Base de datos
 
 Doce tablas, detalladas en `DATABASE.md`. Únicos en email, alias, referencia,
-`invite_token`, `contract_id` y `on_chain_id`; claves foráneas con
-`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
+`invite_token` (legado), `contract_id` y `on_chain_id`; claves foráneas con
+`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas;
+17 `CHECK` constraints sobre montos, fechas y `locked <= funded`.
 
 ## Flujo actual completo
 
@@ -116,7 +130,8 @@ registro → alta de garantía enviada por alias → el locador acepta o rechaza
 → cualquiera pide la devolución → propuestas y contraofertas → aceptación
 → execute_settlement paga el split (comisión sólo sobre lo devuelto al garante)
 → COMPLETED. En paralelo: extensiones con aumento/disminución y devolución
-unilateral del locador. Si nadie acepta en 30 días, expira sola.
+unilateral del locador. Si nadie acepta dentro del mes siguiente al inicio
+del período, se cancela sola.
 ```
 
 ## Estado del refactor

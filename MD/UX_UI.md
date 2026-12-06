@@ -26,7 +26,9 @@ Acciones: **Ingresar** y **Crear cuenta**. Más abajo: "¿Cómo funciona?" y
 
 Separado en bloques claros:
 
-1. **Saldo disponible** + acciones (`Crear garantía`, `Retirar`).
+1. Acción principal **Nueva garantía**. El saldo disponible (wallet menos lo
+   comprometido) se muestra en el perfil; no hay acción de retiro: los fondos
+   están en la wallet del usuario.
 2. **Garantías que di** (soy garante).
 3. **Garantías a mi favor** (soy locador), con las pendientes de revisar arriba.
 4. **Historial**.
@@ -45,7 +47,9 @@ drawer contextual con la explicación de esa pantalla, no un texto genérico.
 
 ## Preguntas frecuentes
 
-Página propia alimentada por `FAQ.md`, enlazada desde el home y el pie.
+Página propia (`/faq`) armada desde `src/lib/i18n/dictionaries.ts`
+(`faq.items`, es/en), con `FAQ.md` como texto de referencia; enlazada desde el
+home y el pie.
 
 ## Idiomas y temas (ya implementado, se conserva)
 

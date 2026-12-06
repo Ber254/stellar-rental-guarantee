@@ -25,27 +25,35 @@ Los estados internos siguen siendo más detallados; la UI nunca los muestra.
 | `ACTIVE` | Activa |
 | `RETURN_REQUESTED`, `NEGOTIATION`, `AGREED` | En devolución |
 | `RELEASED`, `COMPLETED` | Completada |
-| `CANCELLED` | Cancelada / Rechazada (según el motivo) |
-| *(nuevo)* `REJECTED` | Rechazada |
-| *(nuevo)* `EXPIRED` | Vencida |
+| `CANCELLED` | Cancelada (expiración sin aceptación, o baja antes de estar activa) |
+| `REJECTED` | Rechazada |
+| `EXPIRED` | Vencida |
 
-`Rechazada` y `Vencida` no existen hoy y hay que agregarlos: hoy ambos casos
-colapsan en `CANCELLED`, lo que impide distinguir "el locador dijo que no" de
-"nadie respondió a tiempo".
+`RELEASED` existe en el enum por el flujo viejo de "todo o nada" y ya no se
+alcanza; se mantiene por los datos históricos.
 
 ## Estados on-chain (contrato Soroban)
 
-`Created → Funded → ReturnRequested → Negotiation → Agreed → Released`, más
-`Cancelled` para una garantía nunca financiada. Son estados del escrow, no del
-producto, y no deben mostrarse crudos (ya se corrigió ese caso en la pantalla de
-detalle).
+`Pending → Active → Closed`, más `Cancelled` para una garantía nunca
+financiada. `Active` se mantiene mientras quede saldo bloqueado (`locked > 0`),
+así que admite devoluciones parciales sucesivas. Son estados del escrow, no del
+producto, y no se muestran crudos.
 
-## Transiciones válidas (objetivo)
+## Transiciones válidas
+
+Fuente de verdad: `src/lib/contract-state.ts`.
 
 ```
-Borrador      → Pendiente | Cancelada
-Pendiente     → Activa | Rechazada | Cancelada (expiración)
-Activa        → En devolución | Vencida
-Vencida       → En devolución | Activa (extensión aceptada)
-En devolución → Activa (devolución parcial) | Completada | Vencida (rechazo de la devolución)
+DRAFT              → PENDING_ACCEPTANCE | CANCELLED
+PENDING_ACCEPTANCE → AWAITING_FUNDING | REJECTED | EXPIRED | CANCELLED
+AWAITING_FUNDING   → ACTIVE | CANCELLED
+ACTIVE             → RETURN_REQUESTED | EXPIRED | COMPLETED
+RETURN_REQUESTED   → NEGOTIATION | AGREED | ACTIVE | EXPIRED
+NEGOTIATION        → NEGOTIATION | AGREED | ACTIVE | EXPIRED
+AGREED             → ACTIVE (devolución parcial) | COMPLETED
+EXPIRED            → RETURN_REQUESTED | NEGOTIATION | ACTIVE (extensión) | COMPLETED
+COMPLETED, CANCELLED, REJECTED: finales
 ```
+
+Una garantía pendiente que vence sin aceptación pasa a `CANCELLED` (con aviso a
+ambas partes).

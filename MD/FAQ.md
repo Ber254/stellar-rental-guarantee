@@ -1,6 +1,8 @@
 # FAQ — Preguntas frecuentes
 
-Fuente de la página "Preguntas frecuentes". Redactado en lenguaje de usuario.
+Texto de referencia en lenguaje de usuario. La página "Preguntas frecuentes"
+de la app se arma desde `src/lib/i18n/dictionaries.ts` (`faq.items`, en español
+e inglés): si cambia una respuesta, actualizar los dos lugares.
 
 ### ¿Qué es una garantía en SAFEXY?
 
@@ -25,8 +27,9 @@ respuesta, se cancela sola y tu dinero vuelve a estar disponible.
 
 ### ¿Puedo cancelar una garantía que ya fue aceptada?
 
-No de forma unilateral. Podés pedir la devolución; el locador tiene que
-aprobarla. Si la rechaza, tiene que decirte por qué.
+Si todavía no depositaste, sí. Una vez depositada, no de forma unilateral: podés
+pedir la devolución y el locador tiene que aprobarla. Si la rechaza, tiene que
+decirte por qué.
 
 ### ¿Puedo recuperar sólo una parte?
 
@@ -34,13 +37,14 @@ Sí, podés pedir una devolución parcial. El resto sigue protegido.
 
 ### ¿Qué pasa cuando termina el período?
 
-Te avisamos a vos y al locador. Desde ahí pueden devolver la garantía o
-extenderla por un período nuevo.
+La garantía pasa a "Vencida". Desde ahí pueden devolverla o extenderla por un
+período nuevo.
 
 ### ¿Cuánto cuesta?
 
-Cobramos 0,5 % del monto que se devuelve, en el momento de la devolución.
-Sobre 1000 USDC devueltos son 0,50 USDC: recibís 999,50.
+Cobramos 0,5 % del monto que se te devuelve, en el momento de la devolución.
+Sobre 1000 USDC devueltos son 5 USDC: recibís 995. Sobre lo que recibe el
+locador no se cobra nada.
 
 ### ¿Dónde está mi dinero mientras tanto?
 

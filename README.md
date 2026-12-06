@@ -45,8 +45,8 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full picture and
 
 ```
 Next.js app (UI + route handlers)
-  |- Drizzle ORM -> PostgreSQL (Neon in production)
-  |- Freighter (user signs) / platform key (release only)
+  |- Drizzle ORM (node-postgres) -> PostgreSQL (Neon in production, TLS verified)
+  |- Freighter (user signs) / platform key (network fees + agreed payouts only)
   '- Soroban RPC -> safexy-guarantee contract -> USDC SAC
 ```
 
@@ -78,7 +78,7 @@ Quality gates:
 ```bash
 npm run lint
 npm run typecheck
-npm test                       # vitest
+npm test                       # vitest (integration tests skip without a database)
 cd contracts && cargo test     # Soroban contract tests
 ```
 
@@ -101,10 +101,12 @@ npx tsx scripts/demo-flow.ts
 | `STELLAR_USDC_CODE` / `STELLAR_USDC_ISSUER` | USDC asset |
 | `STELLAR_USDC_CONTRACT_ID` | USDC Stellar Asset Contract address |
 | `SOROBAN_CONTRACT_ID` | Deployed escrow contract |
-| `PLATFORM_SECRET_KEY` | Account that submits the release transaction |
+| `PLATFORM_SECRET_KEY` | Server hot key: submits agreed payouts, pays fee bumps, simulates reads. Must not be the contract admin on mainnet (see [`MD/CLAVES.md`](MD/CLAVES.md)) |
+| `STELLAR_SPONSOR_FEES` | `true` to wrap user transactions in a fee bump paid by the platform key (off by default, off in production today) |
 | `DEMO_SIGNER_SECRETS` | Testnet-only throwaway keys for the scripted demo |
 | `NEXT_PUBLIC_DEMO_MODE` | Shows the demo banner in the UI |
 | `CRON_SECRET` | Authenticates the daily `/api/cron/expire` job (see below) |
+| `NOTIFICATION_WEBHOOK_URL` / `NOTIFICATION_WEBHOOK_SECRET` | Optional webhook for notifications, signed with HMAC-SHA256 in `x-safexy-signature` |
 
 Demo mode: when `SOROBAN_CONTRACT_ID`, `STELLAR_USDC_CONTRACT_ID` or
 `PLATFORM_SECRET_KEY` are missing, every chain step is recorded as `simulated`
@@ -116,8 +118,9 @@ Stellar transaction.
 `vercel.json` schedules Vercel Cron to call `GET /api/cron/expire` once a day.
 It sweeps every guarantee still `PENDING_ACCEPTANCE` past its one-month
 deadline (cancels it) or `ACTIVE` past its end date (marks it `EXPIRED`) —
-the same rule the app already applies lazily whenever someone opens a
-guarantee, just guaranteed to run even if nobody does. Requires `CRON_SECRET`
+the same rule (`expireDue`) the app applies lazily whenever someone opens a
+guarantee, just guaranteed to run even if nobody does. The rule is re-checked
+in SQL inside a transaction, so a racing page view and sweep apply it once. Requires `CRON_SECRET`
 to be set; without it the endpoint refuses every request. Outside Vercel, hit
 the same endpoint with `Authorization: Bearer $CRON_SECRET` from any
 scheduler (cron, GitHub Actions, etc.).
@@ -128,6 +131,10 @@ scheduler (cron, GitHub Actions, etc.).
 2. Copy the pooled connection string into `DATABASE_URL`.
 3. `npm run db:migrate` applies `drizzle/` to that database.
 
+The app and the scripts connect with `pg` (node-postgres) and validate Neon's
+TLS certificate (`src/lib/db/pool-config.ts`). The `neon-http` driver is not
+used: it has no transaction support, and chain steps and expiry are atomic.
+
 ## Stellar testnet
 
 Deploying the escrow, the USDC asset contract and funding accounts is documented
@@ -137,13 +144,20 @@ step by step in [TESTNET.md](TESTNET.md).
 
 1. Import the repository as a **new** Vercel project.
 2. Add every variable above as an environment variable (Production + Preview).
-3. Deploy. Migrations run from your machine or CI with `npm run db:migrate`
-   against the Neon `DATABASE_URL`.
+3. Deploy. `npm run build` runs, in order: `scripts/_prep_db.ts`,
+   `scripts/migrate.ts` (applies `drizzle/` and reports any CHECK constraint
+   left unvalidated), `scripts/check-key-separation.ts` (reads the contract
+   admin on-chain; on mainnet the build fails if it is the server key) and
+   `next build`.
 
 ## Security notes
 
 - Private keys are never stored in the database, the repo or the browser bundle.
-  Users sign with Freighter; only the platform release key lives in server env.
+  Users sign with Freighter; only the platform hot key lives in server env.
+  The contract admin (treasury and fee) is a separate account, a 2-of-2 multisig
+  on mainnet ([`MD/CLAVES.md`](MD/CLAVES.md)).
+- Logging out revokes every session token issued to that user so far
+  (`users.session_version`).
 - No unilateral withdrawal in the guarantor's favor: every payout to the
   landlord requires a proposal the guarantor authorized, or is a return the
   landlord grants in the guarantor's favor.

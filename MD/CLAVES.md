@@ -7,7 +7,7 @@ Decisión de diseño que cierra el hallazgo B7 de `AUDIT_2026-12.md`
 
 | Rol | Qué hace | Dónde vive | Si se filtra |
 | --- | --- | --- | --- |
-| **Clave caliente** (`PLATFORM_SECRET_KEY`) | Paga fee-bumps, envía los `execute_settlement` ya acordados y hace las lecturas simuladas | Vercel (y `.env.local` para desarrollo) | Pueden gastar su XLM en fees. **No** pueden mover fondos de garantías ni cambiar la configuración del contrato |
+| **Clave caliente** (`PLATFORM_SECRET_KEY`) | Envía los `execute_settlement` ya acordados, hace las lecturas simuladas y, con `STELLAR_SPONSOR_FEES=true`, paga fee-bumps | Vercel (y `.env.local` para desarrollo) | Pueden gastar su XLM en fees. **No** pueden mover fondos de garantías ni cambiar la configuración del contrato |
 | **Admin del contrato** | `set_treasury`, `set_fee_bps`, `propose_admin` | Cuenta multisig **2-de-2** (Guillermo + Bernardo). **Nunca** en el servidor | Con una sola firma no alcanza |
 | **Tesorería** | Recibe la comisión | Cuenta propia, también multisig en mainnet | — |
 

@@ -31,7 +31,8 @@ Campos visibles y editables:
 - Foto (opcional).
 - Alias.
 - Wallet Stellar (para operar con fondos).
-- Datos de identificación necesarios (email verificado; documento cuando aplique).
+- Datos de identificación necesarios (email; la verificación de email y de
+  documento todavía no están implementadas).
 
 Acciones siempre disponibles en el perfil: **Copiar alias** y **Editar alias**.
 
@@ -48,6 +49,8 @@ saldo disponible = fondos en la wallet/cuenta − comprometido en garantías pen
 ## Autenticación
 
 Email + contraseña (bcrypt) y sesión JWT en cookie `httpOnly` (ya implementado).
+Cerrar sesión invalida todos los tokens anteriores del usuario
+(`users.session_version`).
 La wallet se vincula al perfil; las firmas de operaciones con fondos se hacen en
 Freighter, la plataforma nunca guarda claves privadas de usuarios.
 

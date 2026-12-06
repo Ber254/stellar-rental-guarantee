@@ -47,7 +47,9 @@ landlord's share, and is rounded up to the stroop.
 | `cancel_extension(id, caller)` | a party | Refunds any prefunded top-up |
 | `set_treasury` / `set_fee_bps` | admin | Reconfigure the fee |
 | `propose_admin(new_admin)` / `accept_admin()` | current admin / proposed admin | Two-step admin handover (e.g. to a multisig); see `MD/CLAVES.md` |
-| `get_guarantee` / `get_settlement` / `get_agreement` / `get_extension` / `get_config` / `quote_fee` | read-only | Current on-chain truth |
+| `set_arbiter(id, arbiter)` | guarantor **and** landlord | Both parties appoint a third party for this guarantee (not wired in the app) |
+| `resolve_dispute(id, to_guarantor, to_landlord)` | the appointed arbiter | Pays a split within `locked` (not wired in the app) |
+| `get_guarantee` / `get_settlement` / `get_agreement` / `get_extension` / `get_config` / `get_pending_admin` / `get_arbiter` / `quote_fee` | read-only | Current on-chain truth |
 
 `execute_settlement` needs no signature on purpose: both parties already
 authorized the exact amounts, so anybody can push the payout without changing it.
@@ -66,9 +68,9 @@ the guarantee remains `Active`, so parties can settle repeatedly:
 ## Errors
 
 `AlreadyExists`, `NotFound`, `InvalidAmount`, `InvalidState`, `NotAParty`,
-`InvalidSettlement`, `ExceedsLocked`, `NoSettlement`, `CannotAcceptOwnProposal`,
-`NoAgreement`, `NotInitialized`, `AlreadyInitialized`, `FeeTooHigh`,
-`NoExtension`.
+`InvalidSettlement`, `NoSettlement`, `CannotAcceptOwnProposal`, `NoAgreement`,
+`ExceedsLocked`, `NoExtension`, `FeeTooHigh`, `NotConfigured`,
+`NoPendingAdmin`.
 
 ## Invariants
 
@@ -84,6 +86,9 @@ the guarantee remains `Active`, so parties can settle repeatedly:
 6. Double execution is impossible: the agreement is removed and the balance
    written down before any transfer.
 7. The fee is charged on the guarantor's share only and sent to `treasury`.
+8. The admin can only change the treasury and the fee (capped at 5%); it can
+   never move guarantee funds. A new admin takes over only after signing
+   `accept_admin`.
 
 ## Tests
 
@@ -92,4 +97,7 @@ amounts, self-dealing, funding, double funding, missing signatures, outsiders,
 locked funds, over-releases, self-acceptance, counter-offers, rejection, full
 and partial returns, successive partial returns, double execution, unilateral
 landlord returns, extensions up and down, extension cancellation and
-replacement, admin-only fee/treasury changes, stroop rounding and cancellation.
+replacement, admin-only fee/treasury changes, stroop rounding, cancellation,
+the mutually appointed arbiter, the two-step admin handover and fee parity with
+the app (shared vectors in `contracts/safexy-guarantee/test_vectors/fee.txt`,
+also run by `src/lib/business-rules.test.ts`).

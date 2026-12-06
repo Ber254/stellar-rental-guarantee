@@ -42,7 +42,7 @@ locador en otra.
 
 ## Integración con Stellar (evidencia técnica)
 
-- **Contrato Soroban** `safexy-guarantee` (Rust, 33 tests): saldo `locked`
+- **Contrato Soroban** `safexy-guarantee` (Rust, 37 tests): saldo `locked`
   para devoluciones parciales, comisión configurable por `fee_bps` con tesorería
   on-chain, y constructor obligatorio.
 - **USDC** vía Stellar Asset Contract (SAC); testnet confirmado.
