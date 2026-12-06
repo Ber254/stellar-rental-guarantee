@@ -31,7 +31,7 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en testnet, 34 tests de Rust + 56 de la app, 42 transacciones on-chain con link público |
+| **Producto** | Completo y verificado: app en producción, contrato en testnet, 34 tests de Rust + 57 de la app, 42 transacciones on-chain con link público |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
 | **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela (chapter lead) → decisión de SDF. Sprint sugerido desde el 15/12. Monto: **5.000 USD pagos en XLM** |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
@@ -99,7 +99,8 @@ De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
 
 1. *(Diseño, antes de mainnet)* separar `PLATFORM_SECRET_KEY` en dos claves o
    multisig.
-2. Rate limiter con almacenamiento externo si crece el tráfico.
+2. Rate limiter con almacenamiento externo si crece el tráfico (ya limpia las
+   claves viejas; falta compartirlo entre instancias).
 3. Eliminar las cuentas demo antes de manejar dinero real.
 
 ## 7. Convenciones de trabajo

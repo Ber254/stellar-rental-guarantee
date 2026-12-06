@@ -14,7 +14,6 @@
     "db:seed": "tsx scripts/seed-demo.ts"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0",
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^17.1.0",
     "bcryptjs": "^3.0.3",

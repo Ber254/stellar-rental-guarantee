@@ -72,7 +72,6 @@ async function main() {
       endDate: new Date("2026-12-31"),
       status: "AWAITING_FUNDING",
       acceptedAt: new Date(),
-      inviteToken: reference,
     })
     .returning();
 

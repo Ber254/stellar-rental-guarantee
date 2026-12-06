@@ -1,0 +1,1 @@
+ALTER TABLE "rental_contracts" ALTER COLUMN "invite_token" DROP NOT NULL;

@@ -23,7 +23,7 @@ Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 | `contract_counters` | secuencia anual de referencias (sembrada por encima de los IDs históricos). |
 
 Índices únicos en `users.email`, `users.alias`,
-`rental_contracts.reference`, `rental_contracts.invite_token`,
+`rental_contracts.reference`, `rental_contracts.invite_token` (legado: ya no se genera y admite `NULL`),
 `guarantees.contract_id` y `guarantees.on_chain_id`. Claves foráneas con
 `onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
 

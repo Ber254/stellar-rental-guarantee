@@ -565,6 +565,17 @@ actual, cuando ese refactor ya está completo.
 Queda abierta sólo la decisión de diseño sobre `PLATFORM_SECRET_KEY` (dos claves
 o multisig antes de mainnet).
 
+**Limpieza (mismo día).**
+
+- Se quitó la dependencia `@neondatabase/serverless`: ya no se usa.
+- `inviteToken` ya no se genera; la columna admite `NULL` (migración `0006`) y
+  las filas viejas conservan su valor. No se borró ningún dato.
+- El rate limiter olvida cada minuto a los clientes cuya ventana terminó, en vez
+  de acumular IPs en memoria para siempre.
+- Se mantienen a propósito `RELEASED` y `notifications.title/body` (datos
+  históricos que la app todavía lee) y el árbitro del contrato (quitarlo es una
+  decisión de producto y cambia el WASM desplegado).
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el

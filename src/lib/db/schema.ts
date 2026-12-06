@@ -190,7 +190,8 @@ export const rentalContracts = pgTable(
     notes: text("notes"),
     status: contractStatusEnum("status").notNull().default("DRAFT"),
     rejectionReason: text("rejection_reason"),
-    inviteToken: text("invite_token").notNull(),
+    /** Legacy invitation link, no longer generated: guarantees are sent by alias. */
+    inviteToken: text("invite_token"),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
     rejectedAt: timestamp("rejected_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

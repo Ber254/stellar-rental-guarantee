@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from "node:crypto";
+import { createHmac } from "node:crypto";
 
 import { and, desc, eq, inArray, lt, or } from "drizzle-orm";
 import { sql } from "drizzle-orm";
@@ -144,7 +144,6 @@ export async function createRentalContract(
   }
 
   const reference = await nextReference();
-  const inviteToken = randomBytes(24).toString("base64url");
 
   const [landlordRow] = await db
     .select({ stellarAddress: users.stellarAddress })
@@ -168,7 +167,6 @@ export async function createRentalContract(
       endDate: new Date(input.endDate),
       notes: input.notes || null,
       status: "PENDING_ACCEPTANCE",
-      inviteToken,
     })
     .returning();
 
