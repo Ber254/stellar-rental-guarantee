@@ -18,6 +18,10 @@ cambiar una decisión funcional, actualizarlos y anotarlo en `CHANGELOG.md`.
 | `FAQ.md` | Preguntas frecuentes en lenguaje de usuario (fuente de la página FAQ). |
 | `ARCHITECTURE_CURRENT.md` | Análisis del sistema tal como está hoy y qué se reutiliza. |
 | `FUNDING.md` | Funding-readiness package: camino a Instaward/SCF, deck, roadmap y evidencia en testnet. |
+| `DECK.md` | Guión del pitch de 10 slides para el Instaward/SCF. |
+| `GUIA_REVISORA.md` | Guía paso a paso en español para que una revisora pruebe la demo sin saber blockchain. |
+| `ENTREGA_STELLAR.md` | Cómo se entrega la evidencia del Instaward (formato oficial de BAF) y el registro de la entrega. |
+| `INSTAWARD2_APPLICATION_EN.md` | Respuestas campo por campo de la aplicación al cohort de diciembre 2026 (en inglés, como exige SDF). |
 | `PLAN_ETAPA_2.md` | Plan de la segunda etapa: de producto a infraestructura (Safexy Core), entregables, métricas y ask. |
 | `SOW_ETAPA_2.md` | Borrador del SOW para el segundo Instaward (Safexy Core), listo para el formulario. |
 | `COMPETENCIA.md` | Qué hay hoy para garantizar un alquiler: caución, fianza, depósito, y en blockchain. Con pros y contras del modelo. |

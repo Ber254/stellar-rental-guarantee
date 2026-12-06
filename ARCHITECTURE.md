@@ -31,7 +31,7 @@ When the chain is not configured the same domain change is applied with
 
 `users`, `properties`, `rental_contracts`, `guarantees`, `proposals`,
 `proposal_actions`, `agreements`, `blockchain_transactions`, `notifications`
-and `contract_counters` (for the `RG-2026-000001` reference sequence).
+and `contract_counters` (for the `SFX-2026-000001` reference sequence).
 
 All primary keys are UUIDs. Amounts are stored as `numeric(20,7)` and converted
 to `bigint` stroops before touching Stellar (`src/lib/money.ts`), so no split is
@@ -48,12 +48,16 @@ after `COMPLETED`/`CANCELLED`.
 
 Email + password (bcrypt) with a JWT (HS256, `jose`) in an HTTP-only cookie
 `rg_session` valid for 7 days. Every route handler calls `requireUser()` and
-every contract query is scoped to the caller being tenant or landlord.
+every contract query is scoped to the caller being the guarantor or the
+landlord **of that guarantee** (roles belong to the guarantee, not the account).
 
 ## Keys
 
-- Tenant/landlord keys never reach the server: they sign in Freighter.
-- `PLATFORM_SECRET_KEY` only submits `release_funds`, whose outcome is already
-  fixed by the accepted on-chain agreement.
+- Guarantor/landlord keys never reach the server: they sign in Freighter.
+- `PLATFORM_SECRET_KEY` only submits `execute_settlement`, whose outcome is
+  already fixed by the accepted on-chain agreement (plus fee-bumps so users do
+  not need XLM).
 - `DEMO_SIGNER_SECRETS` is an explicit opt-in for throwaway testnet accounts
   used by `scripts/demo-flow.ts`; it is empty by default.
+
+Security review and remaining hardening plan: [`MD/AUDIT_2026-12.md`](MD/AUDIT_2026-12.md).

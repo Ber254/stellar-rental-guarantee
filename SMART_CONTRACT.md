@@ -86,7 +86,7 @@ the guarantee remains `Active`, so parties can settle repeatedly:
 
 ## Tests
 
-`cd contracts && cargo test` (27 tests) covers creation, duplicates, invalid
+`cd contracts && cargo test` (33 tests) covers creation, duplicates, invalid
 amounts, self-dealing, funding, double funding, missing signatures, outsiders,
 locked funds, over-releases, self-acceptance, counter-offers, rejection, full
 and partial returns, successive partial returns, double execution, unilateral

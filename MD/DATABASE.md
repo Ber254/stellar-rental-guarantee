@@ -5,20 +5,27 @@ SQL en `drizzle/`, aplicadas con `npm run db:migrate`.
 
 ## Modelo actual
 
+Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
+
 | Tabla | Rol |
 | --- | --- |
-| `users` | email único, nombre, hash de contraseña, `stellar_address`. |
-| `properties` | etiqueta y dirección del inmueble. |
-| `rental_contracts` | el contrato: referencia `RG-AAAA-NNNNNN`, inquilino, propietario, wallets, monto de garantía, alquiler, fechas, estado, token de invitación. |
-| `guarantees` | espejo off-chain del escrow: monto, `on_chain_id`, contrato Soroban, estado (`CREATED/LOCKED/RELEASED/CANCELLED`), `simulated`. |
-| `proposals` | propuestas de distribución (`to_landlord`, `to_tenant`, ronda, estado). |
+| `users` | email único, alias legible (único, normalizado), nombre y apellido, hash de contraseña, `stellar_address`, `photo_url`. |
+| `user_alias_history` | alias anterior en cada cambio (`src/lib/alias.ts`). |
+| `properties` | etiqueta y dirección del inmueble (opcional). |
+| `rental_contracts` | la garantía: referencia `SFX-AAAA-NNNNNN`, garante, locador, wallets, monto de garantía, alquiler, **honorario de gestión de la inmobiliaria** (informativo, fuera del escrow), fechas, estado, `invite_token` (legado, sin uso). |
+| `guarantees` | espejo off-chain del escrow: monto, `on_chain_id`, contrato Soroban, estado (`CREATED/LOCKED/CLOSED/CANCELLED`), `simulated`. |
+| `proposals` | propuestas de distribución (`to_guarantor`, `to_landlord`, ronda, estado, motivo). |
 | `proposal_actions` | auditoría: quién propuso, aceptó, rechazó o contraofertó. |
-| `agreements` | la distribución acordada y congelada. |
+| `agreements` | la distribución acordada y congelada, con la comisión aplicada. |
+| `extensions` | prórrogas: nueva fecha, nuevo monto, top-up o devolución, estado. |
 | `blockchain_transactions` | una fila por operación on-chain: tipo, estado, hash, ledger, red, monto. |
-| `notifications` | avisos por usuario, con `read_at`. |
-| `contract_counters` | secuencia anual de referencias. |
+| `notifications` | avisos por usuario, tipados (`kind` + `data`), con `read_at`. |
+| `contract_counters` | secuencia anual de referencias (sembrada por encima de los IDs históricos). |
 
-Todos los montos son `numeric(20,7)`.
+Índices únicos en `users.email`, `users.alias`,
+`rental_contracts.reference`, `rental_contracts.invite_token`,
+`guarantees.contract_id` y `guarantees.on_chain_id`. Claves foráneas con
+`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
 
 ## Cambios para SAFEXY (estado: implementados en `0001_safexy_model_v2.sql`)
 
