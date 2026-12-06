@@ -94,6 +94,19 @@ async function main() {
   }
 
   await migrate(drizzle(pool), { migrationsFolder: "./drizzle" });
+
+  // Migration 0004 leaves a CHECK constraint NOT VALID (instead of failing the
+  // deploy) when legacy rows violate it. Surface that in the build log.
+  const unvalidated = await pool.query<{ conname: string }>(
+    `select conname from pg_constraint
+     where contype = 'c' and not convalidated and connamespace = 'public'::regnamespace
+     order by conname`,
+  );
+  console.log(
+    unvalidated.rows.length === 0
+      ? "CHECK constraints: all validated"
+      : `CHECK constraints NOT VALID (legacy rows violate them): ${unvalidated.rows.map((row) => row.conname).join(", ")}`,
+  );
   // Ensure the reference counter starts above historical testnet IDs (1..103)
   // so fresh or deployed databases never collide with existing on-chain guarantees.
   await pool.query(
