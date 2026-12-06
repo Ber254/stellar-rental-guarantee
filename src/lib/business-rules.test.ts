@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
   acceptanceDeadline,
+  FEE_BPS,
   feeForStroops,
   isPastAcceptanceDeadline,
   quoteFeeDecimal,
@@ -17,6 +20,36 @@ describe("feeForStroops", () => {
   it("charges nothing on zero or negative amounts", () => {
     expect(feeForStroops(0n)).toBe(0n);
     expect(feeForStroops(-100n)).toBe(0n);
+  });
+});
+
+describe("fee parity with the Soroban contract", () => {
+  const vectorsFile = path.join(
+    process.cwd(),
+    "contracts/safexy-guarantee/test_vectors/fee.txt",
+  );
+  const lines = readFileSync(vectorsFile, "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+  const productFeeBps = Number(
+    lines.find((line) => line.startsWith("product_fee_bps"))?.split(/\s+/)[1],
+  );
+  const vectors = lines
+    .filter((line) => !line.startsWith("product_fee_bps"))
+    .map((line) => line.split(/\s+/));
+
+  it("uses the product fee declared in the shared vectors", () => {
+    expect(FEE_BPS).toBe(productFeeBps);
+  });
+
+  it("matches every shared vector", () => {
+    expect(vectors.length).toBeGreaterThan(0);
+    for (const [bps, amount, expected] of vectors) {
+      expect(feeForStroops(BigInt(amount), Number(bps)), `${bps} bps on ${amount}`).toBe(
+        BigInt(expected),
+      );
+    }
   });
 });
 

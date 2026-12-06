@@ -5,6 +5,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { readFileSync } from "node:fs";
 import { Pool } from "pg";
 
+import { poolConfig } from "../src/lib/db/pool-config";
+
 config({ path: ".env.local" });
 config({ path: ".env" });
 
@@ -13,10 +15,7 @@ if (!url) {
   throw new Error("DATABASE_URL is required to run migrations");
 }
 
-const pool = new Pool({
-  connectionString: url,
-  ssl: url.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
-});
+const pool = new Pool(poolConfig(url));
 
 type JournalEntry = { idx: number; when: number; tag: string };
 

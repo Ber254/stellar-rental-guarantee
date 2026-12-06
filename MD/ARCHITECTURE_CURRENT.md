@@ -52,7 +52,7 @@ src/lib/
                               firmado, fee-bump y envío
     network.ts                config de red, explorador y lecturas Horizon
     demo-signer.ts            firmante para la demo (sólo testnet)
-contracts/                    contrato Soroban (Rust) + 33 tests
+contracts/                    contrato Soroban (Rust) + 34 tests
 scripts/                      migraciones, siembra demo y flujos end-to-end
 ```
 
@@ -95,7 +95,7 @@ scripts/                      migraciones, siembra demo y flujos end-to-end
 
 ## Contrato Soroban
 
-`contracts/safexy-guarantee` (33 tests): roles por garantía con `require_auth`,
+`contracts/safexy-guarantee` (34 tests): roles por garantía con `require_auth`,
 `locked` monótono decreciente, sin doble liberación, devoluciones parciales
 sucesivas, extensión con top-up o devolución de diferencia, comisión
 `fee_bps` (techo 5 %) **sólo sobre lo devuelto al garante**, y consumo del

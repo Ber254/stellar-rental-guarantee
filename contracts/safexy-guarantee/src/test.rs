@@ -651,3 +651,46 @@ fn extension_decrease_clears_stale_settlement_above_new_locked() {
 }
 
 
+
+/// Same vectors as `src/lib/business-rules.test.ts`: the app and the contract
+/// must compute exactly the same fee for every amount and `fee_bps`.
+const FEE_VECTORS: &str = include_str!("../test_vectors/fee.txt");
+
+fn fee_vectors() -> impl Iterator<Item = (u32, i128, i128)> {
+    FEE_VECTORS
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty() && !line.starts_with('#'))
+        .filter(|line| !line.starts_with("product_fee_bps"))
+        .map(|line| {
+            let mut fields = line.split_whitespace();
+            let mut next = || fields.next().expect("malformed fee vector");
+            let bps = next().parse().expect("bps");
+            let amount = next().parse().expect("amount");
+            let expected = next().parse().expect("expected fee");
+            (bps, amount, expected)
+        })
+}
+
+#[test]
+fn the_fee_matches_the_shared_vectors_used_by_the_app() {
+    let product_fee_bps: u32 = FEE_VECTORS
+        .lines()
+        .find_map(|line| line.trim().strip_prefix("product_fee_bps"))
+        .expect("product_fee_bps")
+        .trim()
+        .parse()
+        .expect("product_fee_bps value");
+    assert_eq!(product_fee_bps, FEE_BPS);
+
+    let s = setup();
+    let mut checked = 0;
+    for (bps, amount, expected) in fee_vectors() {
+        assert_eq!(fee_for(bps, amount), expected, "{bps} bps on {amount}");
+        if bps == FEE_BPS {
+            assert_eq!(s.client.quote_fee(&amount), expected, "quote_fee on {amount}");
+        }
+        checked += 1;
+    }
+    assert!(checked > 0);
+}

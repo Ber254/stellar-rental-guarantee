@@ -27,6 +27,17 @@ process.env.SOROBAN_CONTRACT_ID = "";
 const WALLET_A = "GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF";
 const WALLET_B = "GBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBN5FE";
 
+// Dates relative to today: a guarantee that started recently is inside its
+// 30-day acceptance window and not yet past its end date, whenever this runs.
+const DAY = 24 * 60 * 60 * 1000;
+const isoDate = (offsetDays: number) =>
+  new Date(Date.now() + offsetDays * DAY).toISOString().slice(0, 10);
+const START = isoDate(-1);
+const END = isoDate(364);
+const EDITED_START = isoDate(30);
+const EDITED_END = isoDate(395);
+const EXTENDED_END = isoDate(729);
+
 let dbAvailable = true;
 let db: (typeof import("@/lib/db"))["db"];
 let schema: typeof import("@/lib/db/schema");
@@ -67,8 +78,8 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");
@@ -125,8 +136,8 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");
@@ -147,8 +158,8 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");
@@ -176,15 +187,15 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");
     await chain.startStep(guarantor, created.id, "fund");
 
     await chain.startStep(guarantor, created.id, "extend-propose", {
-      extension: { newAmount: "1200", newEndDate: "2027-12-31" },
+      extension: { newAmount: "1200", newEndDate: EXTENDED_END },
     });
     await chain.startStep(landlord, created.id, "extend-accept");
     let detail = await contracts.getContractDetail(created.id, guarantor.id);
@@ -208,22 +219,22 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
 
     await expect(
       contracts.updatePendingContract(landlord, created.id, {
         guaranteeAmount: "1",
-        startDate: "2026-01-01",
-        endDate: "2026-12-31",
+        startDate: START,
+        endDate: END,
       }),
     ).rejects.toThrow();
 
     const edited = await contracts.updatePendingContract(guarantor, created.id, {
       guaranteeAmount: "1500",
-      startDate: "2026-02-01",
-      endDate: "2027-01-31",
+      startDate: EDITED_START,
+      endDate: EDITED_END,
     });
     expect(edited.guaranteeAmount).toBe("1500.0000000");
 
@@ -257,8 +268,8 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       landlordAlias: landlord.alias!,
       guarantorWallet: WALLET_A,
       guaranteeAmount: "1000",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");
@@ -287,8 +298,8 @@ describe.skipIf(!dbAvailable)("settlement flows (integration)", () => {
       rentAmount: "900",
       agencyFeeAmount: "75",
       agencyFeeLabel: "Gestión Inmobiliaria Sur",
-      startDate: "2026-01-01",
-      endDate: "2026-12-31",
+      startDate: START,
+      endDate: END,
     });
     await contracts.acceptContract(landlord, created.id);
     await chain.startStep(guarantor, created.id, "create");

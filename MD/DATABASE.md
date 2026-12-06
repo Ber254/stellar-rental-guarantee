@@ -9,7 +9,7 @@ Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 
 | Tabla | Rol |
 | --- | --- |
-| `users` | email único, alias legible (único, normalizado), nombre y apellido, hash de contraseña, `stellar_address`, `photo_url`. |
+| `users` | email único, alias legible (único, normalizado), nombre y apellido, hash de contraseña, `stellar_address`, `photo_url`, `session_version` (se incrementa al cerrar sesión e invalida los tokens anteriores). |
 | `user_alias_history` | alias anterior en cada cambio (`src/lib/alias.ts`). |
 | `properties` | etiqueta y dirección del inmueble (opcional). |
 | `rental_contracts` | la garantía: referencia `SFX-AAAA-NNNNNN`, garante, locador, wallets, monto de garantía, alquiler, **honorario de gestión de la inmobiliaria** (informativo, fuera del escrow), fechas, estado, `invite_token` (legado, sin uso). |
@@ -26,6 +26,16 @@ Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 `rental_contracts.reference`, `rental_contracts.invite_token`,
 `guarantees.contract_id` y `guarantees.on_chain_id`. Claves foráneas con
 `onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
+
+`CHECK` constraints (migración `0004`): montos de garantía, del alquiler, del
+honorario, de propuestas, acuerdos, extensiones y transacciones positivos o no
+negativos; `end_date > start_date`; `locked_amount <= funded_amount`; y la
+comisión de un acuerdo entre 0 y la parte del garante. La app las valida antes
+con zod; la base es la última barrera.
+
+Conexión: `pg` (node-postgres) para cualquier base; con Neon, TLS con
+validación de certificado (`src/lib/db/pool-config.ts`). El driver `neon-http`
+no se usa porque no soporta transacciones.
 
 ## Cambios para SAFEXY (estado: implementados en `0001_safexy_model_v2.sql`)
 

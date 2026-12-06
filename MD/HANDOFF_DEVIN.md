@@ -31,11 +31,11 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en testnet, 33 tests de Rust + 48 de la app, 42 transacciones on-chain con link público |
+| **Producto** | Completo y verificado: app en producción, contrato en testnet, 34 tests de Rust + 56 de la app, 42 transacciones on-chain con link público |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
 | **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela (chapter lead) → decisión de SDF. Sprint sugerido desde el 15/12. Monto: **5.000 USD pagos en XLM** |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
-| **Auditoría** | 14 hallazgos: **9 corregidos**, 4 pendientes, 1 de diseño (ver `MD/AUDIT_2026-12.md`) |
+| **Auditoría** | 15 hallazgos: **14 corregidos** y 1 de diseño (ver `MD/AUDIT_2026-12.md`) |
 
 ## 3. Qué hay que hacer (sprint del Instaward 2, 30 días)
 
@@ -65,7 +65,7 @@ Soroban en Rust · Vitest · Vercel.
 - `src/lib/business-rules.ts` — `FEE_BPS = 50` y expiración a 30 días.
 - `src/lib/money.ts` — montos en **bigint con 7 decimales** (stroops). Nunca
   floats en el camino crítico.
-- `contracts/safexy-guarantee/` — contrato Soroban con 33 tests.
+- `contracts/safexy-guarantee/` — contrato Soroban con 34 tests.
 
 **Comandos:**
 
@@ -74,7 +74,7 @@ npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm test            # vitest (los de integración se saltan si no hay base)
 npm run db:migrate  # migraciones + siembra (sólo con modo demo)
-cd contracts && cargo test      # 33 tests del contrato
+cd contracts && cargo test      # 34 tests del contrato
 vercel --prod --yes             # deploy (a veces tira "Not authorized": reintentar)
 ```
 
@@ -94,15 +94,13 @@ está levantada, los tests de integración se saltan solos.
 
 ## 6. Trabajo pendiente
 
-De la auditoría (`MD/AUDIT_2026-12.md`):
+De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
+2026-12-06. Queda:
 
-1. `CHECK` constraints en la base (montos, fechas, `locked_amount`).
-2. Revocación de sesiones JWT (`sessionVersion` por usuario).
-3. Unificar la expiración *lazy* + el sweep del cron.
-4. Validar el certificado TLS de Neon (hoy `rejectUnauthorized: false`).
-5. Test de paridad de fee entre TypeScript y Rust.
-6. *(Diseño, antes de mainnet)* separar `PLATFORM_SECRET_KEY` en dos claves o
+1. *(Diseño, antes de mainnet)* separar `PLATFORM_SECRET_KEY` en dos claves o
    multisig.
+2. Rate limiter con almacenamiento externo si crece el tráfico.
+3. Eliminar las cuentas demo antes de manejar dinero real.
 
 ## 7. Convenciones de trabajo
 

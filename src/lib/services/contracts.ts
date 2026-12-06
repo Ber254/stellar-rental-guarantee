@@ -1,11 +1,11 @@
 import { createHmac, randomBytes } from "node:crypto";
 
-import { and, desc, eq, or } from "drizzle-orm";
+import { and, desc, eq, inArray, lt, or } from "drizzle-orm";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { isValidAlias, normalizeAlias } from "@/lib/alias";
-import { isPastAcceptanceDeadline } from "@/lib/business-rules";
+import { ACCEPTANCE_EXPIRY_DAYS, isPastAcceptanceDeadline } from "@/lib/business-rules";
 import { isValidEd25519PublicKey } from "@/lib/stellar/strkey";
 import { db } from "@/lib/db";
 import {
@@ -381,65 +381,82 @@ export async function rejectContract(landlord: User, contractId: string, reason:
   return updated;
 }
 
-/** Lazily expires a guarantee that is still pending a month after the period started. */
-async function applyPendingExpiry(contract: RentalContract): Promise<RentalContract> {
-  if (
-    contract.status === "PENDING_ACCEPTANCE" &&
-    isPastAcceptanceDeadline(contract.startDate)
-  ) {
-    const [updated] = await db
+/**
+ * The single expiry rule, shared by the lazy per-request check and the daily
+ * sweep (`/api/cron/expire`):
+ * - `PENDING_ACCEPTANCE` past the acceptance deadline -> `CANCELLED`, notifying
+ *   both parties.
+ * - `ACTIVE` past its end date -> `EXPIRED`.
+ *
+ * Both updates re-check the rule in SQL against the row's current values, in
+ * one transaction. A guarantee accepted or edited a moment earlier is never
+ * overwritten, and when two callers race (cron + a page view) only one of them
+ * applies the change and sends the notifications.
+ */
+async function expireDue(ids?: string[]): Promise<RentalContract[]> {
+  const now = new Date();
+  const scope = ids ? inArray(rentalContracts.id, ids) : undefined;
+  return db.transaction(async (trx) => {
+    const cancelled = await trx
       .update(rentalContracts)
-      .set({ status: "CANCELLED", updatedAt: new Date() })
-      .where(eq(rentalContracts.id, contract.id))
+      .set({ status: "CANCELLED", updatedAt: now })
+      .where(
+        and(
+          scope,
+          eq(rentalContracts.status, "PENDING_ACCEPTANCE"),
+          sql`${rentalContracts.startDate} + ${ACCEPTANCE_EXPIRY_DAYS} * interval '1 day' < ${now}`,
+        ),
+      )
       .returning();
-    const data = { reference: contract.reference };
-    await notify(contract.guarantorId, contract.id, "GUARANTEE_EXPIRED", data);
-    if (contract.landlordId) {
-      await notify(contract.landlordId, contract.id, "GUARANTEE_EXPIRED", data);
+    const expired = await trx
+      .update(rentalContracts)
+      .set({ status: "EXPIRED", updatedAt: now })
+      .where(and(scope, eq(rentalContracts.status, "ACTIVE"), lt(rentalContracts.endDate, now)))
+      .returning();
+
+    for (const contract of cancelled) {
+      const data = { reference: contract.reference };
+      await notify(contract.guarantorId, contract.id, "GUARANTEE_EXPIRED", data, trx);
+      await notify(contract.landlordId, contract.id, "GUARANTEE_EXPIRED", data, trx);
     }
-    return updated;
-  }
-  if (contract.status === "ACTIVE" && contract.endDate.getTime() < Date.now()) {
-    const [updated] = await db
-      .update(rentalContracts)
-      .set({ status: "EXPIRED", updatedAt: new Date() })
-      .where(eq(rentalContracts.id, contract.id))
-      .returning();
-    return updated;
-  }
-  return contract;
+    return [...cancelled, ...expired];
+  });
+}
+
+function looksDue(contract: RentalContract): boolean {
+  return (
+    (contract.status === "PENDING_ACCEPTANCE" && isPastAcceptanceDeadline(contract.startDate)) ||
+    (contract.status === "ACTIVE" && contract.endDate.getTime() < Date.now())
+  );
+}
+
+/** Lazily applies the expiry rule to a guarantee that is being read. */
+async function applyPendingExpiry(contract: RentalContract): Promise<RentalContract> {
+  if (!looksDue(contract)) return contract;
+  const [changed] = await expireDue([contract.id]);
+  if (changed) return changed;
+  // Someone else changed the row first: return what is actually stored.
+  const [current] = await db
+    .select()
+    .from(rentalContracts)
+    .where(eq(rentalContracts.id, contract.id));
+  return current ?? contract;
 }
 
 /**
- * Sweeps every guarantee that could be stale (still `PENDING_ACCEPTANCE` or
- * `ACTIVE`) and applies the same expiry rule the lazy per-request check
- * uses, so a guarantee expires on schedule even if nobody ever opens it
- * again. Meant to be called from a scheduled job (see
- * `/api/cron/expire`), not from a request path.
+ * Applies the expiry rule to every stale guarantee, so a guarantee expires on
+ * schedule even if nobody ever opens it again. Meant to be called from a
+ * scheduled job (see `/api/cron/expire`), not from a request path.
  */
 export async function expireStaleContracts(): Promise<{
   cancelled: number;
   expired: number;
 }> {
-  const candidates = await db
-    .select()
-    .from(rentalContracts)
-    .where(
-      or(
-        eq(rentalContracts.status, "PENDING_ACCEPTANCE"),
-        eq(rentalContracts.status, "ACTIVE"),
-      ),
-    );
-
-  let cancelled = 0;
-  let expired = 0;
-  for (const contract of candidates) {
-    const after = await applyPendingExpiry(contract);
-    if (after.status === contract.status) continue;
-    if (after.status === "CANCELLED") cancelled += 1;
-    if (after.status === "EXPIRED") expired += 1;
-  }
-  return { cancelled, expired };
+  const changed = await expireDue();
+  return {
+    cancelled: changed.filter((contract) => contract.status === "CANCELLED").length,
+    expired: changed.filter((contract) => contract.status === "EXPIRED").length,
+  };
 }
 
 export async function listContracts(userId: string) {
@@ -571,9 +588,10 @@ export async function notify(
   contractId: string,
   kind: (typeof notifications.kind.enumValues)[number],
   data: Record<string, string>,
+  executor: Pick<typeof db, "insert"> = db,
 ) {
   if (!userId) return;
-  await db.insert(notifications).values({ userId, contractId, kind, data });
+  await executor.insert(notifications).values({ userId, contractId, kind, data });
 
   const webhookUrl = process.env.NOTIFICATION_WEBHOOK_URL;
   if (webhookUrl) {

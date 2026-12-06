@@ -1,6 +1,8 @@
 import { config } from "dotenv";
 import { Pool } from "pg";
 
+import { poolConfig } from "../src/lib/db/pool-config";
+
 config({ path: ".env.local" });
 config({ path: ".env" });
 
@@ -9,10 +11,7 @@ if (!url) {
   throw new Error("DATABASE_URL is required");
 }
 
-const pool = new Pool({
-  connectionString: url,
-  ssl: url.includes("neon.tech") ? { rejectUnauthorized: false } : undefined,
-});
+const pool = new Pool(poolConfig(url));
 
 async function uniqueBackupName(): Promise<string> {
   for (let i = 0; ; i++) {

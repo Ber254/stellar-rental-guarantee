@@ -6,7 +6,7 @@
   Horizon `https://horizon-testnet.stellar.org`.
 - Contrato SAFEXY v2 desplegado (activo, comisión 0,5 %):
   `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
-  (fuente en `contracts/safexy-guarantee/`, 33 tests Rust).
+  (fuente en `contracts/safexy-guarantee/`, 34 tests Rust).
 - Tesorería de comisiones (testnet):
   `GCBM7PFRWJ2OKMPI26FK22ZKBNLR4UUSR76NY52FU2JWOAEV4LNKUZUB`; admin:
   `GDN67WXNNV6RJIYLBLP5FMP2QOYYID45LSC4ZADQM3ZMTRQ2Y57LUL7J`; `fee_bps = 50`.

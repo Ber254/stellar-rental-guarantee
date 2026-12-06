@@ -10,9 +10,9 @@ export const FEE_BPS = 50;
 const BPS_DENOMINATOR = 10_000n;
 
 /** Fee (in stroops) charged on a return, rounded up to the stroop. */
-export function feeForStroops(amountStroops: bigint): bigint {
-  if (amountStroops <= 0n) return 0n;
-  const bps = BigInt(FEE_BPS);
+export function feeForStroops(amountStroops: bigint, feeBps: number = FEE_BPS): bigint {
+  if (amountStroops <= 0n || feeBps === 0) return 0n;
+  const bps = BigInt(feeBps);
   return (amountStroops * bps + BPS_DENOMINATOR - 1n) / BPS_DENOMINATOR;
 }
 

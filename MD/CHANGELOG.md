@@ -545,6 +545,26 @@ También se reescribió `MD/ARCHITECTURE_CURRENT.md`: describía el refactor
 previo (6 pasos, referencias `RG-`, link de invitación) como si fuera el estado
 actual, cuando ese refactor ya está completo.
 
+**Tercera ronda (mismo día).** Se cerraron los pendientes de la auditoría:
+
+- **Paridad de comisión TypeScript ↔ Rust:** vectores compartidos en
+  `contracts/safexy-guarantee/test_vectors/fee.txt`, usados por los dos
+  lenguajes. No cambia la comisión (sigue en 0,5 %).
+- **`CHECK` constraints** en la base (migración `0004`).
+- **Revocación de sesiones:** cerrar sesión invalida todos los tokens anteriores
+  del usuario (migración `0005`, `users.session_version`).
+- **Expiración unificada:** una sola regla para la visita y el cron, sin
+  carreras ni notificaciones duplicadas.
+- **TLS de Neon con validación de certificado.**
+- **Hallazgo nuevo, corregido (A2):** con Neon, la app usaba un driver sin
+  transacciones, así que la corrección atómica de `applyStep` habría roto los
+  pasos on-chain en producción. Ahora usa `pg` para cualquier base.
+- Los tests de integración usan fechas relativas a hoy: los anteriores tenían
+  fechas fijas de 2026 y empezaban a fallar solos a fin de año.
+
+Queda abierta sólo la decisión de diseño sobre `PLATFORM_SECRET_KEY` (dos claves
+o multisig antes de mainnet).
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el

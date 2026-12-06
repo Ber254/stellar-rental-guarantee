@@ -29,6 +29,20 @@
       "when": 1794348602195,
       "tag": "0003_giant_eternals",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796539947017,
+      "tag": "0004_db_check_constraints",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796540109406,
+      "tag": "0005_users_session_version",
+      "breakpoints": true
     }
   ]
 }

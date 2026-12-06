@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   index,
   integer,
   jsonb,
@@ -110,6 +112,12 @@ export const users = pgTable(
     alias: text("alias"),
     passwordHash: text("password_hash").notNull(),
     stellarAddress: text("stellar_address"),
+    /**
+     * Bumped on logout. Session tokens carry the version they were issued
+     * with, so bumping it revokes every token issued before (including a
+     * stolen one).
+     */
+    sessionVersion: integer("session_version").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -197,6 +205,10 @@ export const rentalContracts = pgTable(
     uniqueIndex("rental_contracts_invite_token_unique").on(table.inviteToken),
     index("rental_contracts_guarantor_idx").on(table.guarantorId),
     index("rental_contracts_landlord_idx").on(table.landlordId),
+    check("rental_contracts_guarantee_amount_positive", sql`${table.guaranteeAmount} > 0`),
+    check("rental_contracts_rent_amount_non_negative", sql`${table.rentAmount} >= 0`),
+    check("rental_contracts_agency_fee_non_negative", sql`${table.agencyFeeAmount} >= 0`),
+    check("rental_contracts_period_valid", sql`${table.endDate} > ${table.startDate}`),
   ],
 );
 
@@ -224,6 +236,13 @@ export const guarantees = pgTable(
   (table) => [
     uniqueIndex("guarantees_contract_unique").on(table.contractId),
     uniqueIndex("guarantees_on_chain_id_unique").on(table.onChainId),
+    check("guarantees_amount_positive", sql`${table.amount} > 0`),
+    check("guarantees_locked_non_negative", sql`${table.lockedAmount} >= 0`),
+    check("guarantees_funded_non_negative", sql`${table.fundedAmount} >= 0`),
+    check(
+      "guarantees_locked_within_funded",
+      sql`${table.lockedAmount} is null or ${table.fundedAmount} is null or ${table.lockedAmount} <= ${table.fundedAmount}`,
+    ),
   ],
 );
 
@@ -248,7 +267,11 @@ export const proposals = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("proposals_contract_idx").on(table.contractId)],
+  (table) => [
+    index("proposals_contract_idx").on(table.contractId),
+    check("proposals_to_guarantor_non_negative", sql`${table.toGuarantor} >= 0`),
+    check("proposals_to_landlord_non_negative", sql`${table.toLandlord} >= 0`),
+  ],
 );
 
 export const proposalActions = pgTable(
@@ -295,7 +318,15 @@ export const agreements = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("agreements_contract_idx").on(table.contractId)],
+  (table) => [
+    index("agreements_contract_idx").on(table.contractId),
+    check("agreements_to_guarantor_non_negative", sql`${table.toGuarantor} >= 0`),
+    check("agreements_to_landlord_non_negative", sql`${table.toLandlord} >= 0`),
+    check(
+      "agreements_fee_within_guarantor_share",
+      sql`${table.feeAmount} >= 0 and ${table.feeAmount} <= ${table.toGuarantor}`,
+    ),
+  ],
 );
 
 export const extensions = pgTable(
@@ -324,7 +355,12 @@ export const extensions = pgTable(
       .defaultNow(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   },
-  (table) => [index("extensions_contract_idx").on(table.contractId)],
+  (table) => [
+    index("extensions_contract_idx").on(table.contractId),
+    check("extensions_new_amount_positive", sql`${table.proposedNewAmount} > 0`),
+    check("extensions_top_up_non_negative", sql`${table.topUpAmount} >= 0`),
+    check("extensions_refund_non_negative", sql`${table.refundAmount} >= 0`),
+  ],
 );
 
 export const blockchainTransactions = pgTable(
@@ -347,7 +383,10 @@ export const blockchainTransactions = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [index("blockchain_transactions_contract_idx").on(table.contractId)],
+  (table) => [
+    index("blockchain_transactions_contract_idx").on(table.contractId),
+    check("blockchain_transactions_amount_non_negative", sql`${table.amount} >= 0`),
+  ],
 );
 
 export const notifications = pgTable(
