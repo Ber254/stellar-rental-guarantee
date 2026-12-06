@@ -217,6 +217,9 @@ function planStep(ctx: Context, step: ChainStep, payload: StepPayload): () => Co
       return () => calls.fundGuarantee(onChainId);
     }
     case "cancel": {
+      if (role !== "GUARANTOR") {
+        throw forbidden("Only the guarantor can cancel the guarantee", "onlyGuarantorCancels");
+      }
       if (contract.status !== "AWAITING_FUNDING") {
         throw badRequest("Only a guarantee that has not been funded yet can be cancelled", "notPending");
       }

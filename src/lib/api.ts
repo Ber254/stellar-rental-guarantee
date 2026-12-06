@@ -27,8 +27,10 @@ export function errorResponse(error: unknown): Response {
     );
   }
   console.error(error);
+  // Never echo internal error messages (database, SDK, filesystem) back to the
+  // client: they leak implementation details and schema names.
   return Response.json(
-    { error: error instanceof Error ? error.message : "Unexpected error", code: "unexpected" },
+    { error: "Unexpected error", code: "unexpected" },
     { status: 500 },
   );
 }

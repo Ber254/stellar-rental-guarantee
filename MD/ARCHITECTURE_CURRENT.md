@@ -1,6 +1,8 @@
 # ARCHITECTURE_CURRENT — El sistema tal como está hoy
 
-Análisis previo al refactor SAFEXY. Qué existe, qué se reutiliza y qué cambia.
+Estado real de la arquitectura después del refactor SAFEXY (completado). Para el
+análisis de seguridad ver `AUDIT_2026-12.md`; para las reglas de negocio,
+`BUSINESS_RULES.md`.
 
 ## Stack
 
@@ -11,94 +13,131 @@ Vitest · desplegado en Vercel.
 ## Estructura
 
 ```
-src/app/            páginas (Server Components) y rutas de API
-  page.tsx            home
-  login, register     autenticación
-  dashboard           lista de contratos del usuario
-  contracts/new       alta de contrato
-  contracts/[id]      ficha + acciones on-chain
-  invite/[token]      aceptación por link
-  api/                auth, contracts, contracts/[id]/chain, invites/[token]
-src/components/     Client Components (formularios, acciones, wallet, preferencias)
+src/app/                      páginas (Server Components) y rutas de API
+  page.tsx                    home pública
+  login, register             autenticación
+  dashboard                   lista de garantías del usuario
+  contracts/new               alta de garantía (envío por alias)
+  contracts/[id]              ficha + acciones on-chain
+  contracts/[id]/certificate  certificado QR/PDF imprimible
+  how-to-fund, faq            guía de fondeo y preguntas frecuentes (públicas)
+  profile, notifications      perfil, alias, wallet y avisos
+  api/
+    auth/{register,login,logout}
+    contracts, contracts/[id], contracts/[id]/{accept,reject,cancel}
+    contracts/[id]/chain      orquestación on-chain (11 pasos)
+    contracts/[id]/onchain    lectura/sincronización con Soroban RPC
+    users/{alias,lookup,wallet}
+    cron/expire               expiración diaria (protegida con CRON_SECRET)
+src/components/               Client Components (formularios, acciones, wallet,
+                              certificado, inspector on-chain, simulador)
 src/lib/
-  auth.ts             sesión JWT en cookie httpOnly + bcrypt
-  api.ts              respuestas de error con código estable
-  contract-state.ts   máquina de estados off-chain
-  money.ts            decimal ↔ stroops (7 decimales)
-  env.ts              configuración y detección de modo demo
-  db/                 esquema Drizzle
-  i18n/               diccionarios es/en, cookies de idioma y tema
-  services/           contracts.ts (negocio) y chain.ts (orquestación on-chain)
-  stellar/            llamadas al contrato, red, validación de XDR, firmante demo
-contracts/          contrato Soroban (Rust) + tests
+  auth.ts                     sesión JWT en cookie httpOnly + bcrypt
+  api.ts                      respuestas de error con código estable
+  alias.ts                    alias legible, normalización e historial
+  business-rules.ts           FEE_BPS = 50 (0,5 %) y expiración a 30 días
+  contract-state.ts           máquina de estados de la garantía
+  money.ts                    decimal ↔ stroops (7 decimales, bigint)
+  rate-limit.ts               límite por IP y scope
+  env.ts                      configuración y detección de modo demo
+  db/                         esquema Drizzle (12 tablas)
+  i18n/                       diccionarios es/en, cookies de idioma y tema
+  services/
+    contracts.ts              negocio: alta, aceptación, rechazo, detalle,
+                              expiración, notificaciones
+    chain.ts                  orquestación on-chain en dos fases
+    errors.ts                 catálogo de errores con código estable
+  stellar/
+    guarantee-contract.ts     construcción de llamadas, validación del XDR
+                              firmado, fee-bump y envío
+    network.ts                config de red, explorador y lecturas Horizon
+    demo-signer.ts            firmante para la demo (sólo testnet)
+contracts/                    contrato Soroban (Rust) + 33 tests
+scripts/                      migraciones, siembra demo y flujos end-to-end
 ```
 
 ## Backend
 
-- **Autenticación**: `src/lib/auth.ts` — registro/login con bcrypt, JWT firmado
-  con `AUTH_SECRET`, cookie `rg_session` httpOnly de 7 días.
-- **Negocio**: `src/lib/services/contracts.ts` — alta de contrato (crea
-  propiedad, referencia `RG-AAAA-NNNNNN` con contador anual, token de
-  invitación y fila de garantía), aceptación de invitación, listados, detalle y
-  notificaciones.
+- **Autenticación**: `src/lib/auth.ts` — registro/login con bcrypt (cost 10),
+  JWT firmado con `AUTH_SECRET`, cookie `rg_session` httpOnly de 7 días. Cada
+  request vuelve a leer el usuario de la base, así que borrar la cuenta
+  invalida la sesión.
+- **Negocio**: `src/lib/services/contracts.ts` — alta de garantía (crea
+  propiedad opcional, referencia `SFX-AAAA-NNNNNN` con contador atómico y fila
+  de garantía), aceptación/rechazo con motivo obligatorio, cancelación del
+  garante, detalle por usuario, expiración a los 30 días y notificaciones.
+- **Roles por garantía**, no por usuario: la misma persona puede ser garante en
+  una y locador en otra. Cada operación chequea el rol (`roleOf` +
+  `requireContractParty`).
 - **Orquestación on-chain**: `src/lib/services/chain.ts` — un único endpoint
-  (`POST /api/contracts/[id]/chain`) con seis pasos (`create`, `fund`,
-  `request-release`, `propose`, `accept`, `release`). Cada paso valida rol y
-  estado *antes* de construir la llamada, y devuelve o bien un XDR para firmar
-  en la wallet, o bien el resultado ya ejecutado (modo demo o cuenta de
-  plataforma). Al completarse escribe el efecto off-chain (estado, propuestas,
-  acuerdo, transacción, notificación).
+  (`POST /api/contracts/[id]/chain`) con **11 pasos** (`create`, `fund`,
+  `cancel`, `propose`, `accept`, `reject`, `execute`, `return-unilateral`,
+  `extend-propose`, `extend-accept`, `extend-cancel`). Funciona en dos fases:
+  `startStep` valida rol/estado y construye el XDR para que el usuario firme en
+  su wallet; `completeStep` **re-valida el XDR firmado** contra la llamada
+  planeada (`assertMatchesCall`) antes de enviarlo.
 - **Errores**: `AppError` con `ErrorCode` estable; la API serializa
-  `{ error, code }` y el cliente traduce el código.
+  `{ error, code }` y el cliente traduce el código. Los errores inesperados se
+  loggean en el servidor y vuelven genéricos.
 
-## Frontend
+## Capa Stellar
 
-Páginas como Server Components que leen idioma/tema de cookies y renderizan ya
-traducido; las partes interactivas son Client Components (`auth-form`,
-`new-contract-form`, `contract-actions`, `wallet`, `preferences`). La separación
-server/client es estricta: `src/lib/i18n/index.ts` es client-safe y
-`src/lib/i18n/server.ts` es el único que toca `next/headers`.
+- `buildCallXdr` arma la transacción con una sola operación y la prepara por
+  simulación.
+- `assertMatchesCall` es la barrera de seguridad: envelope v1, una sola
+  operación, invocación al contrato correcto, función exacta, argumentos byte a
+  byte, y auth entries que sólo autorizan al contrato de la garantía.
+- `buildFeeBumpXdr` + `submitSignedXdr`: la plataforma paga la fee de red para
+  que el usuario sólo necesite USDC. Reintenta `TRY_AGAIN_LATER` y espera la
+  confirmación.
+- **Modo demo**: si falta configuración de cadena, el flujo completo corre
+  off-chain y las operaciones se marcan `simulated`.
+
+## Contrato Soroban
+
+`contracts/safexy-guarantee` (33 tests): roles por garantía con `require_auth`,
+`locked` monótono decreciente, sin doble liberación, devoluciones parciales
+sucesivas, extensión con top-up o devolución de diferencia, comisión
+`fee_bps` (techo 5 %) **sólo sobre lo devuelto al garante**, y consumo del
+`Agreement` antes de transferir (anti reentrancy). Incluye árbitro 2-de-3 y
+bumps de TTL. Ver `SMART_CONTRACT.md` y `BLOCKCHAIN.md`.
 
 ## Base de datos
 
-Diez tablas, detalladas en `DATABASE.md`.
+Doce tablas, detalladas en `DATABASE.md`. Únicos en email, alias, referencia,
+`invite_token`, `contract_id` y `on_chain_id`; claves foráneas con
+`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
 
 ## Flujo actual completo
 
 ```
-registro → alta de contrato (inquilino) → link de invitación → el propietario acepta
-→ el inquilino registra y financia la garantía on-chain → activa
-→ alguien pide la devolución → propuestas y contraofertas → aceptación
-→ release_funds paga el split → completado
+registro → alta de garantía enviada por alias → el locador acepta o rechaza
+(con motivo) → el garante registra y financia el escrow on-chain → ACTIVE
+→ cualquiera pide la devolución → propuestas y contraofertas → aceptación
+→ execute_settlement paga el split (comisión sólo sobre lo devuelto al garante)
+→ COMPLETED. En paralelo: extensiones con aumento/disminución y devolución
+unilateral del locador. Si nadie acepta en 30 días, expira sola.
 ```
 
-## Qué se reutiliza tal cual
+## Estado del refactor
 
-- Autenticación, sesión y hash de contraseñas.
-- Contrato Soroban desplegado y su suite de tests.
-- Capa Stellar: construcción de llamadas, firma, envío, **validación del XDR
-  firmado** y modo demo.
-- `money.ts` (aritmética en stroops) y el tipo `numeric(20,7)`.
-- Registro de transacciones on-chain y tabla de notificaciones.
-- Infraestructura i18n (es/en) y temas modern/retro.
-- Máquina de estados off-chain (se extiende, no se reescribe).
-- Deploy en Vercel + Neon.
+El plan original de este documento ya se ejecutó completo. Lo que se cambió:
 
-## Qué debe modificarse
-
-| Área | Cambio |
+| Área | Estado |
 | --- | --- |
-| Usuarios | Alias único, apellido, foto, historial de alias. |
-| Roles | De `tenant`/`landlord` fijos a garante/locador **por garantía**. |
-| Entidad principal | "Contrato de alquiler con propiedad" → "garantía" (la propiedad deja de ser obligatoria). |
-| Contraparte | Del link de invitación al envío por alias. |
-| Estados | Agregar `REJECTED` y `EXPIRED`; capa de estados humanos en la UI. |
-| Devolución | Total/parcial, iniciable también por el locador, con motivo en el rechazo. |
-| Extensión | No existe: flujo nuevo completo. |
-| Comisión | No existe: 0,05 % sobre lo devuelto, configurada en un solo lugar. |
-| Expiración | No existe: cancelación automática al mes sin aceptación. |
-| Notificaciones | Tipar el aviso para poder traducirlo (hoy se guarda texto en inglés). |
-| UX | Home, panel, alta, ficha, historial, "¿Cómo funciona?", FAQ. |
+| Alias único + historial | ✅ hecho |
+| Roles por garantía (garante/locador) | ✅ hecho |
+| Garantía como entidad principal, propiedad opcional | ✅ hecho |
+| Envío por alias (en vez de link de invitación) | ✅ hecho |
+| Estados `REJECTED` y `EXPIRED` | ✅ hecho |
+| Devolución total/parcial + unilateral con motivo | ✅ hecho |
+| Extensiones con aumento y disminución | ✅ hecho |
+| Comisión configurable (0,5 %) en un solo lugar | ✅ hecho |
+| Expiración automática a los 30 días | ✅ hecho |
+| Notificaciones tipadas y traducibles | ✅ hecho |
+| UX nueva (home, panel, ficha, certificado, FAQ) | ✅ hecho |
+
+Deudas conocidas y plan de remediación: ver `AUDIT_2026-12.md`.
 
 ## Qué NO se toca
 

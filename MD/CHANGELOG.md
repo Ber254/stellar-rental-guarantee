@@ -499,6 +499,36 @@ cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
 - Siguiente paso del proceso: BAF revisa, conecta con Daniela para ajustar el
   sprint, y recién ahí va a SDF para la decisión final.
 
+## 2026-12-06 — Auditoría de seguridad de punta a punta
+
+Se revisó todo el proyecto (contrato, capa de firma, API, auth, base de datos,
+scripts y frontend) y se documentó en `MD/AUDIT_2026-12.md`. Los hallazgos
+están verificados sobre el código, no inferidos.
+
+Correcciones aplicadas hoy:
+
+1. **Credenciales demo fuera de producción (severidad alta).**
+   `scripts/migrate.ts` se corre en cada build y creaba `alice@example.com` /
+   `bob@example.com` con password `demo1234` en la base. Ahora el seeding está
+   condicionado a `NEXT_PUBLIC_DEMO_MODE === "true"`.
+2. **`cancel` ahora exige rol garante.** En `chain.ts` cualquier parte podía
+   cancelar una garantía sin fondear; la UI y `cancelPendingContract` ya lo
+   limitaban al garante. Se alineó el servidor.
+3. **La API dejó de filtrar mensajes internos.** El 500 respondía
+   `error.message` (mensajes de Postgres, del SDK); ahora responde genérico y
+   el detalle queda en el log.
+4. **Rate limiting en `/api/contracts/[id]/chain`.** Es el único endpoint que
+   mueve estado de escrow y gasta fee-bumps de la plataforma.
+
+Quedan pendientes, priorizados en el informe: transacción de base de datos en
+`applyStep`, rate limit del resto de endpoints de dinero, revocación de
+sesiones, validación de UUID y checksum StrKey, `CHECK` constraints, unificación
+de la expiración y HMAC en el webhook de notificaciones.
+
+También se reescribió `MD/ARCHITECTURE_CURRENT.md`: describía el refactor
+previo (6 pasos, referencias `RG-`, link de invitación) como si fuera el estado
+actual, cuando ese refactor ya está completo.
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el

@@ -106,18 +106,25 @@ async function main() {
   );
 
   // Ensure the documented testnet reviewer accounts (@alice.guarantor and
-  // @bob.landlord) exist and point at the funded testnet wallets.
-  const demoPasswordHash = await hash("demo1234", 10);
-  await pool.query(
-    `insert into users (email, name, last_name, alias, password_hash, stellar_address)
-     values
-       ('alice@example.com', 'Alice', 'Guarantor', 'alice.guarantor', $1, 'GDGZ7E2PJZ33M2X7EDDZ65KJCJWQP5QCZWDEBHSBRNHNQRYCGMHXJGBH'),
-       ('bob@example.com', 'Bob', 'Landlord', 'bob.landlord', $1, 'GBYME6KARFMF4GX62SOH6WWJJXBOUKZNBJN3XOPOYQUOG3RGF4A3HX5A')
-     on conflict (email) do update
-     set alias = excluded.alias,
-         stellar_address = excluded.stellar_address`,
-    [demoPasswordHash],
-  );
+  // @bob.landlord) exist and point at the funded testnet wallets. They carry a
+  // publicly documented password, so they are only seeded when the deployment
+  // runs in demo mode — never on a production database.
+  if (process.env.NEXT_PUBLIC_DEMO_MODE === "true") {
+    const demoPasswordHash = await hash("demo1234", 10);
+    await pool.query(
+      `insert into users (email, name, last_name, alias, password_hash, stellar_address)
+       values
+         ('alice@example.com', 'Alice', 'Guarantor', 'alice.guarantor', $1, 'GDGZ7E2PJZ33M2X7EDDZ65KJCJWQP5QCZWDEBHSBRNHNQRYCGMHXJGBH'),
+         ('bob@example.com', 'Bob', 'Landlord', 'bob.landlord', $1, 'GBYME6KARFMF4GX62SOH6WWJJXBOUKZNBJN3XOPOYQUOG3RGF4A3HX5A')
+       on conflict (email) do update
+       set alias = excluded.alias,
+           stellar_address = excluded.stellar_address`,
+      [demoPasswordHash],
+    );
+    console.log("Demo reviewer accounts ensured");
+  } else {
+    console.log("Demo reviewer accounts skipped (NEXT_PUBLIC_DEMO_MODE is off)");
+  }
   console.log("Migrations applied");
   await pool.end();
 }

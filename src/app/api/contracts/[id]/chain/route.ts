@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { errorResponse } from "@/lib/api";
 import { requireUser } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import {
   CHAIN_STEPS,
   completeStep,
@@ -25,6 +26,9 @@ export async function POST(
 ) {
   try {
     const user = await requireUser();
+    // Every step here either moves escrow state or spends a platform fee bump,
+    // so the endpoint is rate limited per client.
+    enforceRateLimit(request, "contracts:chain", 60, 60_000);
     const { id } = await params;
     const body = schema.parse(await request.json());
     const payload = {
