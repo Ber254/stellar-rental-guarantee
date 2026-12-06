@@ -694,3 +694,53 @@ fn the_fee_matches_the_shared_vectors_used_by_the_app() {
     }
     assert!(checked > 0);
 }
+
+#[test]
+fn the_admin_is_handed_over_in_two_steps() {
+    let s = setup();
+    let successor = Address::generate(&s.env);
+
+    s.client.propose_admin(&successor);
+    assert_eq!(s.env.auths()[0].0, s.admin);
+    // Nothing changes until the successor accepts.
+    assert_eq!(s.client.get_config().admin, s.admin);
+    assert_eq!(s.client.get_pending_admin(), Some(successor.clone()));
+
+    s.client.accept_admin();
+    assert_eq!(s.env.auths()[0].0, successor);
+    assert_eq!(s.client.get_config().admin, successor);
+    assert_eq!(s.client.get_pending_admin(), None);
+
+    // From now on the successor is the one who signs configuration changes.
+    s.client.set_fee_bps(&FEE_BPS);
+    assert_eq!(s.env.auths()[0].0, successor);
+}
+
+#[test]
+fn the_admin_handover_needs_both_signatures() {
+    let s = setup();
+    let successor = Address::generate(&s.env);
+
+    assert_eq!(s.client.try_accept_admin(), Err(Ok(Error::NoPendingAdmin)));
+
+    s.env.set_auths(&[]);
+    assert!(s.client.try_propose_admin(&successor).is_err());
+    assert_eq!(s.client.get_pending_admin(), None);
+
+    s.env.mock_all_auths();
+    s.client.propose_admin(&successor);
+    s.env.set_auths(&[]);
+    assert!(s.client.try_accept_admin().is_err());
+    assert_eq!(s.client.get_config().admin, s.admin);
+}
+
+#[test]
+fn proposing_the_current_admin_cancels_a_pending_handover() {
+    let s = setup();
+    let successor = Address::generate(&s.env);
+
+    s.client.propose_admin(&successor);
+    s.client.propose_admin(&s.admin);
+    s.client.accept_admin();
+    assert_eq!(s.client.get_config().admin, s.admin);
+}

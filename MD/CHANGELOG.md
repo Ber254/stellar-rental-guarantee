@@ -576,6 +576,26 @@ o multisig antes de mainnet).
   históricos que la app todavía lee) y el árbitro del contrato (quitarlo es una
   decisión de producto y cambia el WASM desplegado).
 
+## 2026-12-06 — Decisión de claves: admin multisig y clave caliente separada
+
+- **Decisión:** la clave del servidor (`PLATFORM_SECRET_KEY`) queda sólo para
+  fees, envíos y lecturas. La admin del contrato (tesorería y comisión) es una
+  cuenta multisig **2-de-2** de Guillermo y Bernardo y nunca está en el
+  servidor. Detalle y procedimiento en `MD/CLAVES.md`.
+- **Contrato:** traspaso de admin en dos pasos (`propose_admin` /
+  `accept_admin`) para poder rotar la admin o pasarla a la multisig. El contrato
+  vigente de testnet no lo tiene (se desplegó antes) y no se redespliega porque
+  tiene garantías con fondos; el código nuevo es el que va a mainnet.
+- **Build:** `scripts/check-key-separation.ts` corta el deploy en mainnet si la
+  clave del servidor es la admin del contrato; en testnet sólo avisa.
+- **Ensayo en testnet** con cuentas y contrato descartables
+  (`CDSADKBR…VJHJ`): traspaso a una multisig 2-de-2, rechazo con una firma
+  (`TxBadAuth`), cambio con las dos y la clave del servidor sin poder de admin.
+- Las copias de la clave admin de testnet (CLI, `.env.local`, Vercel) se
+  verificaron por su dirección pública. Falta un respaldo fuera de esta PC, que
+  hace una persona: pasos en `MD/CLAVES.md`.
+- La comisión no cambió (sigue en 0,5 %).
+
 ## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
 
 - Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el

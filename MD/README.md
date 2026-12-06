@@ -27,6 +27,7 @@ cambiar una decisión funcional, actualizarlos y anotarlo en `CHANGELOG.md`.
 | `SOW_ETAPA_2.md` | Borrador del SOW para el segundo Instaward (Safexy Core), listo para el formulario. |
 | `COMPETENCIA.md` | Qué hay hoy para garantizar un alquiler: caución, fianza, depósito, y en blockchain. Con pros y contras del modelo. |
 | `VERIFICATION.md` | Reporte consolidado de evidencia on-chain (42 tx con links a stellar.expert) y walkthrough de la demo pública (Semanas 1–4 Instaward). |
+| `CLAVES.md` | Quién firma qué (clave caliente, admin multisig, tesorería), respaldo de claves y procedimiento ensayado para mainnet. |
 | `AUDIT_2026-12.md` | Auditoría de seguridad y calidad de punta a punta: hallazgos verificados, correcciones aplicadas y plan de remediación. |
 | `CHANGELOG.md` | Decisiones funcionales, con fecha. |
 

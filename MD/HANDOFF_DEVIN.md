@@ -31,7 +31,7 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en testnet, 34 tests de Rust + 57 de la app, 42 transacciones on-chain con link público |
+| **Producto** | Completo y verificado: app en producción, contrato en testnet, 37 tests de Rust + 60 de la app, 42 transacciones on-chain con link público |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
 | **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela (chapter lead) → decisión de SDF. Sprint sugerido desde el 15/12. Monto: **5.000 USD pagos en XLM** |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
@@ -65,7 +65,7 @@ Soroban en Rust · Vitest · Vercel.
 - `src/lib/business-rules.ts` — `FEE_BPS = 50` y expiración a 30 días.
 - `src/lib/money.ts` — montos en **bigint con 7 decimales** (stroops). Nunca
   floats en el camino crítico.
-- `contracts/safexy-guarantee/` — contrato Soroban con 34 tests.
+- `contracts/safexy-guarantee/` — contrato Soroban con 37 tests.
 
 **Comandos:**
 
@@ -74,7 +74,7 @@ npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm test            # vitest (los de integración se saltan si no hay base)
 npm run db:migrate  # migraciones + siembra (sólo con modo demo)
-cd contracts && cargo test      # 34 tests del contrato
+cd contracts && cargo test      # 37 tests del contrato
 vercel --prod --yes             # deploy (a veces tira "Not authorized": reintentar)
 ```
 
@@ -97,8 +97,8 @@ está levantada, los tests de integración se saltan solos.
 De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
 2026-12-06. Queda:
 
-1. *(Diseño, antes de mainnet)* separar `PLATFORM_SECRET_KEY` en dos claves o
-   multisig.
+1. **Respaldar fuera de esta PC la clave admin de testnet** (lo hace una
+   persona, no un agente): pasos en `MD/CLAVES.md`, sección 3.
 2. Rate limiter con almacenamiento externo si crece el tráfico (ya limpia las
    claves viejas; falta compartirlo entre instancias).
 3. Eliminar las cuentas demo antes de manejar dinero real.
@@ -140,9 +140,10 @@ De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
   `CCAT2N5JSRUO2UJDB7RFSUG2FWUO2X77VJBSVLVTZI2VDZOSOYSH76LV`
 - **USDC testnet (SAC):** `CDSA3RLXVDMZGV6ZWDZY3HKFDJT2ZSEUCHPMG3OQXQUNU5W64XMHCIIO`
 - **Wallet del equipo (donde se paga el Instaward):** `GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA`
-- Las claves viven en `.env.local` (gitignored). El contrato de testnet **no
-  permite cambiar el admin** (`set_admin` no existe), así que esa clave se
-  respalda o se redespliega el contrato.
+- Las claves viven en `.env.local` (gitignored). El contrato de testnet
+  vigente **no permite cambiar el admin** (se desplegó antes de
+  `propose_admin`), así que esa clave se respalda. Quién firma qué y el
+  procedimiento de mainnet (admin multisig 2-de-2): `MD/CLAVES.md`.
 
 ## 10. Equipo
 

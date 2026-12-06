@@ -94,6 +94,7 @@ pub enum DataKey {
     Agreement(u64),
     Extension(u64),
     Arbiter(u64),
+    PendingAdmin,
 }
 
 #[contracterror]
@@ -113,6 +114,7 @@ pub enum Error {
     NoExtension = 11,
     FeeTooHigh = 12,
     NotConfigured = 13,
+    NoPendingAdmin = 14,
 }
 
 #[contract]
@@ -156,6 +158,40 @@ impl SafexyGuaranteeContract {
 
     pub fn get_config(env: Env) -> Result<Config, Error> {
         config(&env)
+    }
+
+    /// First step of an admin handover (e.g. to a multisig account): the
+    /// current admin names the successor. Nothing changes until the successor
+    /// accepts, so a typo can never lock the configuration. Proposing again
+    /// replaces the pending successor; proposing the current admin cancels it.
+    pub fn propose_admin(env: Env, new_admin: Address) -> Result<(), Error> {
+        let config = config(&env)?;
+        config.admin.require_auth();
+        env.storage().instance().set(&DataKey::PendingAdmin, &new_admin);
+        env.events()
+            .publish((symbol_short!("safexy"), symbol_short!("adm_prop")), new_admin);
+        Ok(())
+    }
+
+    /// Second step: the proposed successor signs and becomes the admin.
+    pub fn accept_admin(env: Env) -> Result<(), Error> {
+        let new_admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::PendingAdmin)
+            .ok_or(Error::NoPendingAdmin)?;
+        new_admin.require_auth();
+        let mut config = config(&env)?;
+        config.admin = new_admin.clone();
+        env.storage().instance().set(&DataKey::Config, &config);
+        env.storage().instance().remove(&DataKey::PendingAdmin);
+        env.events()
+            .publish((symbol_short!("safexy"), symbol_short!("adm_set")), new_admin);
+        Ok(())
+    }
+
+    pub fn get_pending_admin(env: Env) -> Option<Address> {
+        env.storage().instance().get(&DataKey::PendingAdmin)
     }
 
     /// Registers a guarantee. Nothing is transferred yet.

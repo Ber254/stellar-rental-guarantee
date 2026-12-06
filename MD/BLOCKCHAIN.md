@@ -6,7 +6,7 @@
   Horizon `https://horizon-testnet.stellar.org`.
 - Contrato SAFEXY v2 desplegado (activo, comisión 0,5 %):
   `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
-  (fuente en `contracts/safexy-guarantee/`, 34 tests Rust).
+  (fuente en `contracts/safexy-guarantee/`, 37 tests Rust).
 - Tesorería de comisiones (testnet):
   `GCBM7PFRWJ2OKMPI26FK22ZKBNLR4UUSR76NY52FU2JWOAEV4LNKUZUB`; admin:
   `GDN67WXNNV6RJIYLBLP5FMP2QOYYID45LSC4ZADQM3ZMTRQ2Y57LUL7J`; `fee_bps = 50`.
@@ -38,6 +38,7 @@ propose_extension(id, new_end_date, new_amount)                    // auth: gara
 accept_extension(id)                                               // auth: locador
 cancel_extension(id, caller)
 set_treasury(treasury) / set_fee_bps(bps)                          // auth: admin
+propose_admin(new_admin) / accept_admin()                          // traspaso en dos pasos (MD/CLAVES.md)
 get_guarantee / get_settlement / get_agreement / get_extension / get_config / quote_fee
 ```
 

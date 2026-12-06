@@ -46,6 +46,7 @@ landlord's share, and is rounded up to the stroop.
 | `accept_extension(id)` | landlord | Applies the new date/amount, refunds the difference if it shrinks |
 | `cancel_extension(id, caller)` | a party | Refunds any prefunded top-up |
 | `set_treasury` / `set_fee_bps` | admin | Reconfigure the fee |
+| `propose_admin(new_admin)` / `accept_admin()` | current admin / proposed admin | Two-step admin handover (e.g. to a multisig); see `MD/CLAVES.md` |
 | `get_guarantee` / `get_settlement` / `get_agreement` / `get_extension` / `get_config` / `quote_fee` | read-only | Current on-chain truth |
 
 `execute_settlement` needs no signature on purpose: both parties already
@@ -86,7 +87,7 @@ the guarantee remains `Active`, so parties can settle repeatedly:
 
 ## Tests
 
-`cd contracts && cargo test` (34 tests) covers creation, duplicates, invalid
+`cd contracts && cargo test` (37 tests) covers creation, duplicates, invalid
 amounts, self-dealing, funding, double funding, missing signatures, outsiders,
 locked funds, over-releases, self-acceptance, counter-offers, rejection, full
 and partial returns, successive partial returns, double execution, unilateral
