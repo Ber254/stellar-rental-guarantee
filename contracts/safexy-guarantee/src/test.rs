@@ -744,3 +744,52 @@ fn proposing_the_current_admin_cancels_a_pending_handover() {
     s.client.accept_admin();
     assert_eq!(s.client.get_config().admin, s.admin);
 }
+
+/// Accounting invariant: the treasury only ever holds the fees charged on what
+/// went back to the guarantor — never on the landlord's share, never more.
+#[test]
+fn the_treasury_balance_always_equals_the_fees_charged_on_returns() {
+    let s = setup();
+    s.fund();
+
+    // 300 to the guarantor (fee on it) + 100 to the landlord (no fee).
+    s.settle(300 * USDC, 100 * USDC);
+    s.settle(400 * USDC, 0);
+    // The landlord gives 100 back unilaterally: that return is charged too.
+    s.client.return_to_guarantor(&ID, &(100 * USDC));
+
+    let returned_to_guarantor = 300 * USDC + 400 * USDC + 100 * USDC;
+    let expected_fee = returned_to_guarantor * i128::from(FEE_BPS) / 10_000;
+    assert_eq!(expected_fee, 4 * USDC);
+    assert_eq!(s.token.balance(&s.treasury), expected_fee);
+    assert_eq!(s.locked(), 100 * USDC);
+}
+
+/// Accounting invariant across a mixed sequence (returns plus an extension that
+/// takes money upfront): `locked` plus everything ever paid out always equals
+/// `funded`. Nothing is created or lost between steps.
+///
+/// `propose_extension(new_amount)` sets the new **locked** balance and takes the
+/// difference from the guarantor upfront.
+#[test]
+fn locked_plus_everything_paid_out_equals_the_funded_amount() {
+    let s = setup();
+    s.fund();
+    s.settle(300 * USDC, 100 * USDC); // 400 out, 600 locked, 1000 funded
+    s.minter.mint(&s.guarantor, &(600 * USDC));
+    s.client
+        .propose_extension(&ID, &(END_DATE + 86400), &(1200 * USDC));
+    s.client.accept_extension(&ID); // top-up of 600 taken upfront
+
+    let extended = s.client.get_guarantee(&ID);
+    assert_eq!(extended.locked, 1200 * USDC);
+    assert_eq!(extended.funded, 1600 * USDC);
+
+    s.settle(500 * USDC, 0); // 500 more out
+    s.client.return_to_guarantor(&ID, &(100 * USDC)); // 100 more out
+
+    let guarantee = s.client.get_guarantee(&ID);
+    let gross_paid_out = 400 * USDC + 500 * USDC + 100 * USDC;
+    assert_eq!(guarantee.locked, guarantee.funded - gross_paid_out);
+    assert_eq!(guarantee.locked, 600 * USDC);
+}
