@@ -656,14 +656,22 @@ No se tocaron los documentos históricos (`VERIFICATION.md`, `ENTREGA_STELLAR.md
 `PLAN_ETAPA_2.md`, `SOW_ETAPA_2.md`, `INSTAWARD2_APPLICATION_EN.md` y las
 entradas viejas de este changelog).
 
-## 2026-12-16 — CI, arranque de Safexy Core y rescate de tests
+## 2026-12-16 — CI, infraestructura de la API y rescate de tests
+
+> **Regla del proyecto:** el Instaward 2 está aplicado pero **sin aprobar y sin
+> pagar**, y hasta que el depósito no acredite **no se ejecutan sus entregables**.
+> Igual que en el Instaward 1: el pago primero, el sprint después. Lo de este
+> día es infraestructura genérica de la plataforma (útil tenga o no Instaward),
+> no trabajo del sprint.
 
 - **CI en GitHub Actions** (`.github/workflows/ci.yml`): lint, typecheck, tests
   de la app y `cargo test` en cada push a `main`.
-- **Arranca Safexy Core** (Deliverable 1 del Instaward 2): tabla `partners` y
-  `api_keys` (migración `0007`), con el secreto guardado como hash SHA-256
+- **Infraestructura de API keys** para el futuro Safexy Core: tabla `partners`
+  y `api_keys` (migración `0007`), con el secreto guardado como hash SHA-256
   (nunca en claro), prefijo para listar y revocar, scopes y comparación en
-  tiempo constante. 6 tests nuevos.
+  tiempo constante, más la autenticación por `Authorization: Bearer`. 11 tests
+  nuevos. **Quedan sin hacer los endpoints y los webhooks**, que son los
+  entregables propiamente dichos.
 - **Tests rescatados de una rama abandonada.** La rama
   `devin/1789997333-safexy-notifications-i18n` tenía un `chain.integration.test.ts`
   con cobertura del ciclo completo de la garantía (crear, aceptar, fondear,
@@ -673,5 +681,5 @@ entradas viejas de este changelog).
   choca con el `0002_notifications_data_kind` de `main` y su modelo de
   notificaciones es anterior al `kind+data` implementado. No se va a mergear.
 - **Sincronización completa:** `main` local == `origin/main`, producción
-  desplegada desde `main` y verificada, 72 tests corriendo contra base real
+  desplegada desde `main` y verificada, 77 tests corriendo contra base real
   (sin skips).

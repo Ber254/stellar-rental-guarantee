@@ -31,13 +31,18 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en testnet, 37 tests de Rust + 60 de la app, 42 transacciones on-chain con link público |
+| **Producto** | Completo y verificado: app en producción, contrato en testnet, 37 tests de Rust + 77 de la app (52 unitarios y 25 de integración), 42 transacciones on-chain con link público |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
-| **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela (chapter lead) → decisión de SDF. Sprint sugerido desde el 15/12. Monto: **5.000 USD pagos en XLM** |
+| **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela → decisión de SDF. Monto: **5.000 USD pagos en XLM**. ⚠️ **El sprint NO arranca hasta que el pago esté acreditado** — igual que en el Instaward 1, donde el 30-day window corrió desde el depósito, no desde la fecha sugerida |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
 | **Auditoría** | 15 hallazgos, **15 resueltos** (ver `MD/AUDIT_2026-12.md`); decisión de claves en `MD/CLAVES.md` |
 
-## 3. Qué hay que hacer (sprint del Instaward 2, 30 días)
+## 3. Qué se hará cuando arranque el sprint (30 días)
+
+> ⚠️ **Esto todavía no se ejecuta.** El Instaward 2 está aplicado pero **sin
+> aprobar y sin pagar**, y hasta que el depósito no acredite no se trabaja en
+> estos entregables. Igual que en el Instaward 1: el pago primero, el sprint
+> después. Los 30 días corren desde la acreditación.
 
 | Semana | Entregable | Responsable |
 | --- | --- | --- |

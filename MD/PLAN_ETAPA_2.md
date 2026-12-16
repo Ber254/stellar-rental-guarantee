@@ -1,5 +1,10 @@
 # PLAN — Safexy etapa 2: de producto a infraestructura
 
+> **Estado: propuesta, no ejecutar todavía.** El Instaward 2 está aplicado y
+> pendiente de aprobación y pago. Hasta que el depósito no acredite, este plan
+> **no se ejecuta**: son los entregables que se comprometen a cambio del
+> financiamiento, no trabajo a hacer gratis.
+
 Documento de trabajo para la reunión con el equipo de BAF / Daniela Henao
 (1 de diciembre de 2026) y para enviar después como cierre del checkpoint.
 
