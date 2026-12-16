@@ -420,6 +420,46 @@ export const contractCounters = pgTable("contract_counters", {
   lastNumber: integer("last_number").notNull().default(0),
 });
 
+/**
+ * A partner is an institution (fintech, brokerage, property platform) that
+ * embeds Safexy through the headless API. Each partner holds API keys and its
+ * own end-user relationships; Safexy still never custodies funds.
+ */
+export const partners = pgTable("partners", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull().unique(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const apiKeys = pgTable(
+  "api_keys",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partners.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** First characters of the key: enough to list and revoke, useless to an attacker. */
+    keyPrefix: text("key_prefix").notNull(),
+    /** SHA-256 of the full key. The key itself is never stored. */
+    keyHash: text("key_hash").notNull(),
+    scopes: text("scopes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("api_keys_prefix_idx").on(table.keyPrefix),
+    index("api_keys_partner_idx").on(table.partnerId),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type RentalContract = typeof rentalContracts.$inferSelect;
 export type Guarantee = typeof guarantees.$inferSelect;
@@ -429,5 +469,7 @@ export type Extension = typeof extensions.$inferSelect;
 export type BlockchainTransaction = typeof blockchainTransactions.$inferSelect;
 export type Notification = typeof notifications.$inferSelect;
 export type Property = typeof properties.$inferSelect;
+export type Partner = typeof partners.$inferSelect;
+export type ApiKey = typeof apiKeys.$inferSelect;
 export type ContractStatus = RentalContract["status"];
 export type PartyRole = Proposal["proposedByRole"];
