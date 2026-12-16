@@ -5,21 +5,19 @@ el historial de git.
 
 ## Para quien retome el trabajo (Devin u otro agente)
 
-**Rama de partida obligatoria: `claude/dreamy-curie-eopllt`.** No arrancar
-desde `main` ni desde `devin/1789647103-i18n-themes` o
-`devin/1789910654-safexy-md` — esas dos ramas (PR #1 y PR #2 en GitHub) ya
-están mergeadas *dentro* de `claude/dreamy-curie-eopllt`, más la integración
-completa de la capa de aplicación (esquema, cliente Stellar v2, servicios,
-UI). Si se ignora esto se pierde todo ese trabajo o se duplica.
+**Trabajá sobre `main`.** Es la única rama con trabajo vivo y está siempre
+sincronizada con `origin/main`. Las ramas `claude/*` y `devin/*` son restos de
+trabajos anteriores: todas están mergeadas salvo
+`devin/1789997333-safexy-notifications-i18n`, cuyo único valor —los tests de
+integración del ciclo de la garantía— ya se rescató en `main`; el resto de esa
+rama es obsoleto (migración duplicada y modelo de notificaciones anterior) y no
+se va a mergear.
 
-**Lo único que queda pendiente de verdad** es correr el flujo completo contra
-el contrato ya desplegado en testnet con cuentas fondeadas — no se pudo hacer
-desde este entorno de desarrollo, que no tiene salida de red ni a Stellar ni
-a Postgres externo (ver `TESTNET.md`). Todo lo demás de la lista de
-prioridades original (job de expiración en segundo plano, notificaciones
-traducidas, tests automatizados, saldo real de wallet, editar/cancelar antes
-de la aceptación, motivo obligatorio al rechazar, y la decisión sobre el link
-de invitación) está resuelto — ver las entradas del 2026-09-21 más abajo.
+Antes de tocar código: `MD/HANDOFF_DEVIN.md` (estado, qué hacer, invariantes y
+convenciones) y `MD/README.md` (índice de la documentación).
+
+El flujo completo contra el contrato de testnet está verificado varias veces con
+cuentas fondeadas: ver `MD/VERIFICATION.md`.
 
 ## 2026-09-20
 
@@ -480,6 +478,40 @@ cargar USDC en la garantía?"*. Se agrega soporte explícito en producto:
   `MD/screenshots/ui-run/`, hashes en `MD/VERIFICATION.md` (Run 5).
 - Guía para la revisora en lenguaje simple: `MD/GUIA_REVISORA.md`.
 
+## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
+
+- Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el
+  checkpoint con BAF: los tres entregables del SOW cerrados, los aprendizajes de
+  customer discovery y la hipótesis de la etapa 2 — **Safexy Core**, el motor de
+  garantías expuesto como API para que una fintech o institución lo ofrezca
+  dentro de su producto. La app queda como implementación de referencia.
+- Sobre el honorario de gestión: puede canalizarse a cualquier institución que
+  adopte la tecnología, porque lo factura ella y vive fuera del escrow. La
+  participación en la comisión de plataforma (revenue share) se define recién
+  con el piloto sobre la mesa: en el documento no se fija ningún porcentaje.
+- Nuevo `MD/COMPETENCIA.md`: garantía propietaria, seguro de caución (3 % a 6 %
+  del contrato), fianza bancaria y depósito en efectivo, más el estado en
+  blockchain. Safexy cobra 0,5 % sobre lo devuelto y el dinero queda realmente
+  bloqueado.
+- Decisión de redacción: el giro B2B **no** se presenta como "Safexy se
+  transforma en solo una tecnología" (suena a abandono del producto), sino como
+  **"el mismo motor, dos canales"**.
+
+## 2026-12-04 — Cierre del Instaward: evidencia subida y formulario enviado
+
+- Se aplicó el **Manual para subir evidencias** de BAF: carpeta de Drive
+  `AR · Safexy` con `00 · SOW`, una carpeta por entregable con los nombres del
+  SOW (`Remaining mechanics run on-chain`, `Public demo deployment`,
+  `Evidence report`) y archivos nombrados `E#-## · Qué muestra`.
+- **Carpeta raíz** compartida como *Cualquier persona con el enlace · Lector* y
+  verificada abriendo sin sesión. Link y detalle en `MD/ENTREGA_STELLAR.md`.
+- **Ficha de entrega** completa, fila por fila contra la sección 6.1 del SOW.
+  Fecha exacta del depósito: **2026-11-04**.
+- **Formulario de cierre** (Sprint Closeout Submission) enviado, vinculado al
+  registro `Safexy · Argentina · Daniela Henao`.
+- El video `demo-ui-completo.webm` se subió manualmente a `02 · Entregable 2`
+  como `E2-01`: la carpeta queda completa, sin pendientes.
+
 ## 2026-12-06 — Aplicación al Instaward 2 (cohort de diciembre)
 
 - **Aplicación enviada** al cohort de diciembre de Instawards LATAM
@@ -624,36 +656,22 @@ No se tocaron los documentos históricos (`VERIFICATION.md`, `ENTREGA_STELLAR.md
 `PLAN_ETAPA_2.md`, `SOW_ETAPA_2.md`, `INSTAWARD2_APPLICATION_EN.md` y las
 entradas viejas de este changelog).
 
-## 2026-11-30 — Plan de la etapa 2 y análisis de competencia
+## 2026-12-16 — CI, arranque de Safexy Core y rescate de tests
 
-- Se documenta el **plan de la segunda etapa** (`MD/PLAN_ETAPA_2.md`) para el
-  checkpoint con BAF: los tres entregables del SOW cerrados, los aprendizajes de
-  customer discovery y la hipótesis de la etapa 2 — **Safexy Core**, el motor de
-  garantías expuesto como API para que una fintech o institución lo ofrezca
-  dentro de su producto. La app queda como implementación de referencia.
-- Sobre el honorario de gestión: puede canalizarse a cualquier institución que
-  adopte la tecnología, porque lo factura ella y vive fuera del escrow. La
-  participación en la comisión de plataforma (revenue share) se define recién
-  con el piloto sobre la mesa: en el documento no se fija ningún porcentaje.
-- Nuevo `MD/COMPETENCIA.md`: garantía propietaria, seguro de caución (3 % a 6 %
-  del contrato), fianza bancaria y depósito en efectivo, más el estado en
-  blockchain. Safexy cobra 0,5 % sobre lo devuelto y el dinero queda realmente
-  bloqueado.
-- Decisión de redacción: el giro B2B **no** se presenta como "Safexy se
-  transforma en solo una tecnología" (suena a abandono del producto), sino como
-  **"el mismo motor, dos canales"**.
-
-## 2026-12-04 — Cierre del Instaward: evidencia subida y formulario enviado
-
-- Se aplicó el **Manual para subir evidencias** de BAF: carpeta de Drive
-  `AR · Safexy` con `00 · SOW`, una carpeta por entregable con los nombres del
-  SOW (`Remaining mechanics run on-chain`, `Public demo deployment`,
-  `Evidence report`) y archivos nombrados `E#-## · Qué muestra`.
-- **Carpeta raíz** compartida como *Cualquier persona con el enlace · Lector* y
-  verificada abriendo sin sesión. Link y detalle en `MD/ENTREGA_STELLAR.md`.
-- **Ficha de entrega** completa, fila por fila contra la sección 6.1 del SOW.
-  Fecha exacta del depósito: **2026-11-04**.
-- **Formulario de cierre** (Sprint Closeout Submission) enviado, vinculado al
-  registro `Safexy · Argentina · Daniela Henao`.
-- El video `demo-ui-completo.webm` se subió manualmente a `02 · Entregable 2`
-  como `E2-01`: la carpeta queda completa, sin pendientes.
+- **CI en GitHub Actions** (`.github/workflows/ci.yml`): lint, typecheck, tests
+  de la app y `cargo test` en cada push a `main`.
+- **Arranca Safexy Core** (Deliverable 1 del Instaward 2): tabla `partners` y
+  `api_keys` (migración `0007`), con el secreto guardado como hash SHA-256
+  (nunca en claro), prefijo para listar y revocar, scopes y comparación en
+  tiempo constante. 6 tests nuevos.
+- **Tests rescatados de una rama abandonada.** La rama
+  `devin/1789997333-safexy-notifications-i18n` tenía un `chain.integration.test.ts`
+  con cobertura del ciclo completo de la garantía (crear, aceptar, fondear,
+  devolver, extender) contra una base real, que `main` no tenía. Se portó al
+  modelo actual de notificaciones (`kind`/`data`) y corre en verde.
+  **El resto de esa rama es obsoleto**: su migración `0002_notification_templates`
+  choca con el `0002_notifications_data_kind` de `main` y su modelo de
+  notificaciones es anterior al `kind+data` implementado. No se va a mergear.
+- **Sincronización completa:** `main` local == `origin/main`, producción
+  desplegada desde `main` y verificada, 72 tests corriendo contra base real
+  (sin skips).
