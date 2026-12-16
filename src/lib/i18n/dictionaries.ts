@@ -51,6 +51,9 @@ export const es = {
     noExtensionPending: "No hay ninguna extensión pendiente.",
     extensionAlreadyPending: "Ya hay una extensión pendiente.",
     invalidTransition: "Ese paso no es válido en el estado actual de la garantía.",
+  missingApiKey: "Falta la API key en la cabecera Authorization.",
+  invalidApiKey: "Esa API key no es válida o fue revocada.",
+  insufficientScope: "Esa API key no tiene permiso para esta operación.",
   },
   nav: {
     brand: "Safexy",
@@ -442,6 +445,9 @@ export const en: Dictionary = {
     noExtensionPending: "There is no extension pending.",
     extensionAlreadyPending: "There is already an extension pending.",
     invalidTransition: "That step is not valid in the current guarantee state.",
+  missingApiKey: "The Authorization header is missing an API key.",
+  invalidApiKey: "That API key is not valid or was revoked.",
+  insufficientScope: "That API key is not allowed to perform this operation.",
   },
   nav: {
     brand: "Safexy",

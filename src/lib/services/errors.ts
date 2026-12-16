@@ -36,6 +36,9 @@ export const ERROR_CODES = [
   "noExtensionPending",
   "extensionAlreadyPending",
   "invalidTransition",
+  "missingApiKey",
+  "invalidApiKey",
+  "insufficientScope",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -59,3 +62,5 @@ export const notFound = (message: string, code: ErrorCode) =>
   new AppError(message, 404, code);
 export const conflict = (message: string, code: ErrorCode) =>
   new AppError(message, 409, code);
+export const unauthorized = (message: string, code: ErrorCode) =>
+  new AppError(message, 401, code);
