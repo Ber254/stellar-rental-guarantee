@@ -1,5 +1,29 @@
 # Safexy — Rental Guarantee on Stellar
 
+[![CI](https://github.com/Ber254/stellar-rental-guarantee/actions/workflows/ci.yml/badge.svg)](https://github.com/Ber254/stellar-rental-guarantee/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-14b8e6)
+![Contract tests](https://img.shields.io/badge/contract%20tests-37-green)
+![App tests](https://img.shields.io/badge/app%20tests-77-green)
+
+## Try it in 60 seconds
+
+1. Open **https://rental-guarantee-stellar.vercel.app**
+2. Click **"Entrar como Garante"** (no sign-up, no wallet, nothing to install).
+3. Send a guarantee to the landlord, have the other button accept it, and lock
+   the deposit. Every step is a real transaction on Stellar testnet — the UI
+   links each one to its explorer page.
+
+Prefer to read first? The whole walkthrough in plain Spanish is
+[`MD/GUIA_REVISORA.md`](MD/GUIA_REVISORA.md) (10 minutes), and the recording of
+the full flow is
+[`MD/screenshots/demo-ui-completo.webm`](MD/screenshots/demo-ui-completo.webm).
+
+**Every claim here is checkable.** 42 real transactions with their
+`stellar.expert` links live in [`MD/VERIFICATION.md`](MD/VERIFICATION.md) —
+including partial returns, a unilateral return, and extensions that grow and
+shrink the locked balance.
+
 A rental guarantee is money a **guarantor** locks in a Soroban escrow in favor
 of a **landlord** — roles belong to the guarantee, not to the account, so the
 same user can be guarantor in one guarantee and landlord in another. The
