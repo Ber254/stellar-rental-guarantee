@@ -772,8 +772,7 @@ fn the_treasury_balance_always_equals_the_fees_charged_on_returns() {
 /// `propose_extension(new_amount)` sets the new **locked** balance and takes the
 /// difference from the guarantor upfront.
 #[test]
-fn locked_plus_everything_paid_out_equals_the_funded_amount() {
-    let s = setup();
+fn locked_plus_everything_paid_out_equals_the_funded_amount() {    let s = setup();
     s.fund();
     s.settle(300 * USDC, 100 * USDC); // 400 out, 600 locked, 1000 funded
     s.minter.mint(&s.guarantor, &(600 * USDC));
@@ -792,4 +791,83 @@ fn locked_plus_everything_paid_out_equals_the_funded_amount() {
     let gross_paid_out = 400 * USDC + 500 * USDC + 100 * USDC;
     assert_eq!(guarantee.locked, guarantee.funded - gross_paid_out);
     assert_eq!(guarantee.locked, 600 * USDC);
+}
+
+/// Walks a long deterministic pseudo-random sequence of moves and checks the
+/// accounting after every one of them. The seed is fixed, so a failure is
+/// reproducible; the point is that no interleaving of partial returns, unilateral
+/// returns and extensions can make `locked` drift away from `funded` minus what
+/// was paid out, nor make the treasury hold anything but the fees.
+#[test]
+fn the_accounting_closes_after_every_step_of_a_long_sequence() {
+    let s = setup();
+    s.fund();
+
+    let mut seed: u64 = 0x5AFE_2026_1216;
+    let mut roll = |bound: i128| -> i128 {
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        i128::from((seed >> 33) as u32) % bound
+    };
+
+    let mut paid_out = 0i128;
+    let mut fees = 0i128;
+    let mut funded = AMOUNT;
+
+    // The contract rounds the fee up to the stroop, so the bookkeeping here has
+    // to round the same way or the two would drift on odd amounts.
+    let fee_on = |amount: i128| -> i128 {
+        (amount * i128::from(FEE_BPS) + 9_999) / 10_000
+    };
+
+    for step in 0..40 {
+        let locked = s.locked();
+        assert!(locked > 0, "step {step}: nothing left to move");
+        assert_eq!(
+            s.client.get_guarantee(&ID).funded,
+            funded,
+            "step {step}: funded drifted"
+        );
+        assert_eq!(locked, funded - paid_out, "step {step}: accounting broke");
+
+        // Never spend the whole balance: leave at least 1 USDC locked so the
+        // sequence keeps exercising moves instead of closing early.
+        let spendable = locked - USDC;
+        if spendable < 2 {
+            break;
+        }
+        match roll(3) {
+            0 => {
+                let to_guarantor = roll(spendable / 2) + 1;
+                let to_landlord = roll(spendable - to_guarantor);
+                s.settle(to_guarantor, to_landlord);
+                paid_out += to_guarantor + to_landlord;
+                fees += fee_on(to_guarantor);
+            }
+            1 => {
+                let amount = roll(spendable) + 1;
+                s.client.return_to_guarantor(&ID, &amount);
+                paid_out += amount;
+                fees += fee_on(amount);
+            }
+            _ => {
+                // Extend upwards: the guarantor tops the locked balance up to
+                // `new_amount`, which the contract takes upfront.
+                let new_locked = locked + roll(200 * USDC) + 1;
+                let top_up = new_locked - locked;
+                s.minter.mint(&s.guarantor, &top_up);
+                s.client
+                    .propose_extension(&ID, &(END_DATE + 86400 * (step + 1)), &new_locked);
+                s.client.accept_extension(&ID);
+                funded += top_up;
+            }
+        }
+    }
+
+    let guarantee = s.client.get_guarantee(&ID);
+    assert_eq!(guarantee.funded, funded);
+    assert_eq!(guarantee.locked, funded - paid_out);
+    assert_eq!(s.token.balance(&s.treasury), fees);
+    assert_eq!(s.token.balance(&s.client.address), guarantee.locked);
 }
