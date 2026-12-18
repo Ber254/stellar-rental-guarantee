@@ -683,3 +683,22 @@ entradas viejas de este changelog).
 - **Sincronización completa:** `main` local == `origin/main`, producción
   desplegada desde `main` y verificada, 77 tests corriendo contra base real
   (sin skips).
+
+## 2026-12-17 — Guarda central de rutas, demo de 88 segundos y cierre total de la auditoría
+
+- **`src/proxy.ts`**: Next.js 16 renombró Middleware a **Proxy** (aviso de
+  `AGENTS.md`, verificado en `node_modules/next/dist/docs/`). Es una guarda
+  optimista de las rutas privadas: sin cookie de sesión, las páginas vuelven al
+  login y las API responden 401. La autorización real sigue en cada handler.
+- **Volver a donde iba el usuario**: el login y el registro ahora respetan
+  `?next=` (lo pone el proxy), con validación anti *open redirect* en
+  `src/lib/next-path.ts` y sus tests.
+- **Video de 88 segundos** (`MD/screenshots/Safexy-demo-88s.mp4`): recorte del
+  recorrido completo, dentro de la ventana de 60–90 s que pide la misión 08 de
+  Ship It. El original sin cortar sigue disponible.
+- **`npm run db:purge-demo`**: elimina las cuentas demo antes de que un
+  despliegue toque dinero real, y avisa en el build si siguen existiendo con el
+  modo demo apagado. Con esto la auditoría queda **sin pendientes**.
+
+Sin cambios de alcance del Instaward 2: sus entregables siguen esperando el
+pago, como está documentado.
