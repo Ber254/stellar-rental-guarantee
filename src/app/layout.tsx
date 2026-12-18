@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -22,7 +23,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: meta.title, description: meta.description };
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+// Typed by hand instead of Next's generated `LayoutProps`, which only exists
+// after a build and would make `tsc` fail in a fresh clone (CI runs on one).
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const [locale, theme] = await Promise.all([getLocale(), getTheme()]);
   const contractId = serverEnv.sorobanContractId();
   const dictionary = getDictionary(locale);
