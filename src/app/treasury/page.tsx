@@ -7,6 +7,7 @@ import {
   explorerTxUrl,
   fetchAccountSnapshot,
   fetchRecentPayments,
+  MAINNET_HORIZON_URL,
   shortenAddress,
 } from "@/lib/stellar/network";
 
@@ -25,8 +26,8 @@ export const dynamic = "force-dynamic";
 export default async function TreasuryPage() {
   const isEs = (await getLocale()) === "es";
   const [snapshot, payments] = await Promise.all([
-    fetchAccountSnapshot(TEAM_WALLET),
-    fetchRecentPayments(TEAM_WALLET),
+    fetchAccountSnapshot(TEAM_WALLET, MAINNET_HORIZON_URL),
+    fetchRecentPayments(TEAM_WALLET, 6, MAINNET_HORIZON_URL),
   ]);
 
   return (
@@ -46,7 +47,7 @@ export default async function TreasuryPage() {
         title={isEs ? "Wallet del equipo" : "Team wallet"}
         actions={
           <a
-            href={explorerAccountUrl(TEAM_WALLET)}
+            href={explorerAccountUrl(TEAM_WALLET, "public")}
             target="_blank"
             rel="noreferrer"
             className="rounded-card border border-line bg-surface-muted px-3 py-1.5 text-xs font-semibold text-fg transition hover:border-accent"
@@ -126,7 +127,7 @@ export default async function TreasuryPage() {
                 </div>
                 {payment.hash && (
                   <a
-                    href={explorerTxUrl(payment.hash)}
+                    href={explorerTxUrl(payment.hash, "public")}
                     target="_blank"
                     rel="noreferrer"
                     className="shrink-0 text-xs font-semibold text-accent hover:underline"

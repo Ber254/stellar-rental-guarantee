@@ -25,12 +25,21 @@ function explorerNetworkSegment(): "public" | "testnet" {
   return network === "public" || network === "mainnet" ? "public" : "testnet";
 }
 
-export function explorerTxUrl(hash: string): string {
-  return `https://stellar.expert/explorer/${explorerNetworkSegment()}/tx/${hash}`;
+/**
+ * Mainnet Horizon and explorer links, for pages that show **public mainnet
+ * data** (the team wallet) while the app itself runs on testnet.
+ */
+export const MAINNET_HORIZON_URL = "https://horizon.stellar.org";
+
+export function explorerTxUrl(hash: string, network?: "public" | "testnet"): string {
+  return `https://stellar.expert/explorer/${network ?? explorerNetworkSegment()}/tx/${hash}`;
 }
 
-export function explorerAccountUrl(address: string): string {
-  return `https://stellar.expert/explorer/${explorerNetworkSegment()}/account/${address}`;
+export function explorerAccountUrl(
+  address: string,
+  network?: "public" | "testnet",
+): string {
+  return `https://stellar.expert/explorer/${network ?? explorerNetworkSegment()}/account/${address}`;
 }
 
 export function shortenAddress(address: string, size = 4): string {
@@ -59,10 +68,11 @@ export type AccountSnapshot = {
  */
 export async function fetchAccountSnapshot(
   address: string,
+  horizonUrl = serverEnv.stellarHorizonUrl(),
 ): Promise<AccountSnapshot> {
   try {
     const response = await fetch(
-      `${serverEnv.stellarHorizonUrl()}/accounts/${address}`,
+      `${horizonUrl}/accounts/${address}`,
       { cache: "no-store" },
     );
     if (!response.ok) {
@@ -133,10 +143,11 @@ export type RecentPayment = {
 export async function fetchRecentPayments(
   address: string,
   limit = 6,
+  horizonUrl = serverEnv.stellarHorizonUrl(),
 ): Promise<RecentPayment[]> {
   try {
     const response = await fetch(
-      `${serverEnv.stellarHorizonUrl()}/accounts/${address}/payments?order=desc&limit=${limit}`,
+      `${horizonUrl}/accounts/${address}/payments?order=desc&limit=${limit}`,
       { cache: "no-store" },
     );
     if (!response.ok) return [];
