@@ -136,6 +136,17 @@ async function main() {
     console.log("Demo reviewer accounts ensured");
   } else {
     console.log("Demo reviewer accounts skipped (NEXT_PUBLIC_DEMO_MODE is off)");
+    // Their password is public. If they made it into this database through an
+    // earlier build, say so loudly while the build is still on screen.
+    const { rows } = await pool.query<{ n: string }>(
+      `select count(*) as n from users where email in ('alice@example.com', 'bob@example.com')`,
+    );
+    if (Number(rows[0]?.n ?? 0) > 0) {
+      console.warn(
+        "WARNING: demo reviewer accounts exist in this database while demo mode " +
+          "is off. Run `npm run db:purge-demo` before this deployment touches real money.",
+      );
+    }
   }
   console.log("Migrations applied");
   await pool.end();

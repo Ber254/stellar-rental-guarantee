@@ -11,7 +11,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:seed": "tsx scripts/seed-demo.ts"
+    "db:seed": "tsx scripts/seed-demo.ts",
+    "db:purge-demo": "tsx scripts/purge-demo.ts"
   },
   "dependencies": {
     "@stellar/freighter-api": "^6.0.1",
