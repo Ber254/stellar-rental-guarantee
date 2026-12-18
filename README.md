@@ -8,6 +8,10 @@
 
 ## Try it in 60 seconds
 
+**Lanzamiento del domingo 20 de diciembre:** llevamos el contrato de garantías
+a **mainnet** — el mismo escrow de testnet, con fondos reales, para que la
+garantía de alquiler deje de ser una demo y pase a ser un producto.
+
 1. Open **https://rental-guarantee-stellar.vercel.app**
 2. Click **"Entrar como Garante"** (no sign-up, no wallet, nothing to install).
 3. Send a guarantee to the landlord, have the other button accept it, and lock
