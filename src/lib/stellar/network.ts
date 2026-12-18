@@ -114,3 +114,52 @@ export async function fetchUsdcBalance(address: string): Promise<string | null> 
     return null;
   }
 }
+
+export type RecentPayment = {
+  id: string;
+  hash: string;
+  at: string;
+  direction: "in" | "out";
+  counterparty: string;
+  amount: string;
+  asset: string;
+};
+
+/**
+ * The last native-asset payments in and out of an account, straight from
+ * Horizon. Used by the transparency page so a deposit can be pointed at: a
+ * balance alone does not show *when* money arrived or *who* sent it.
+ */
+export async function fetchRecentPayments(
+  address: string,
+  limit = 6,
+): Promise<RecentPayment[]> {
+  try {
+    const response = await fetch(
+      `${serverEnv.stellarHorizonUrl()}/accounts/${address}/payments?order=desc&limit=${limit}`,
+      { cache: "no-store" },
+    );
+    if (!response.ok) return [];
+    const data = (await response.json()) as {
+      _embedded?: { records?: Record<string, unknown>[] };
+    };
+    return (data._embedded?.records ?? [])
+      .filter((p) => p.type === "payment" || p.type === "create_account")
+      .map((p) => {
+        const incoming = String(p.to ?? "") === address;
+        const amount =
+          p.type === "create_account" ? String(p.starting_balance ?? "0") : String(p.amount ?? "0");
+        return {
+          id: String(p.id ?? ""),
+          hash: String(p.transaction_hash ?? ""),
+          at: String(p.created_at ?? ""),
+          direction: incoming ? ("in" as const) : ("out" as const),
+          counterparty: String(incoming ? (p.from ?? "") : (p.to ?? "")),
+          amount,
+          asset: p.asset_type === "native" ? "XLM" : String(p.asset_code ?? "asset"),
+        };
+      });
+  } catch {
+    return [];
+  }
+}
