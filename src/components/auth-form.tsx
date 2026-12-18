@@ -9,7 +9,14 @@ import { apiErrorMessage } from "@/lib/i18n";
 import { useI18n } from "./i18n-provider";
 import { Alert, Button, Card, Field, Input } from "./ui";
 
-export function AuthForm({ mode }: { mode: "login" | "register" }) {
+export function AuthForm({
+  mode,
+  next = "/dashboard",
+}: {
+  mode: "login" | "register";
+  /** Where to land after signing in; already sanitized by the page. */
+  next?: string;
+}) {
   const router = useRouter();
   const { t } = useI18n();
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +64,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setError(apiErrorMessage(t, body, t.auth.genericError));
       return;
     }
-    router.replace("/dashboard");
+    router.replace(next);
     router.refresh();
   }
 
@@ -76,7 +83,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       setError(apiErrorMessage(t, body, t.auth.genericError));
       return;
     }
-    router.replace("/dashboard");
+    router.replace(next);
     router.refresh();
   }
 
