@@ -30,6 +30,20 @@ the unedited recording is
 including partial returns, a unilateral return, and extensions that grow and
 shrink the locked balance.
 
+![The guarantee detail screen, with every step linked to its transaction on the explorer](MD/screenshots/04-contract-detail-onchain.png)
+
+## How it connects to Stellar
+
+```
+the guarantor signs in Freighter
+        │  a signed XDR, validated against what the server planned
+        ▼
+  safexy-guarantee (Soroban) ── locks USDC ──► the escrow holds it
+        │
+        └── on agreement: pays the split, charges 0.5% on what the
+            guarantor gets back, keeps the rest locked until it is zero
+```
+
 A rental guarantee is money a **guarantor** locks in a Soroban escrow in favor
 of a **landlord** — roles belong to the guarantee, not to the account, so the
 same user can be guarantor in one guarantee and landlord in another. The
