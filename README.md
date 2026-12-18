@@ -15,8 +15,10 @@
    links each one to its explorer page.
 
 Prefer to read first? The whole walkthrough in plain Spanish is
-[`MD/GUIA_REVISORA.md`](MD/GUIA_REVISORA.md) (10 minutes), and the recording of
+[`MD/GUIA_REVISORA.md`](MD/GUIA_REVISORA.md) (10 minutes), the 88-second cut of
 the full flow is
+[`MD/screenshots/Safexy-demo-88s.mp4`](MD/screenshots/Safexy-demo-88s.mp4), and
+the unedited recording is
 [`MD/screenshots/demo-ui-completo.webm`](MD/screenshots/demo-ui-completo.webm).
 
 **Every claim here is checkable.** 42 real transactions with their
