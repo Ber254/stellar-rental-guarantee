@@ -460,6 +460,63 @@ export const apiKeys = pgTable(
   ],
 );
 
+export const webhookStatusEnum = pgEnum("webhook_status", [
+  "PENDING",
+  "DELIVERED",
+  "FAILED",
+]);
+
+export const webhookSubscriptions = pgTable(
+  "webhook_subscriptions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partners.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    /** Per-subscription signing secret, shown once at creation. Never stored in logs. */
+    secret: text("secret").notNull(),
+    /** Notification kinds to receive; empty means every state transition. */
+    events: text("events")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("webhook_subscriptions_partner_idx").on(table.partnerId)],
+);
+
+export const webhookDeliveries = pgTable(
+  "webhook_deliveries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    subscriptionId: uuid("subscription_id")
+      .notNull()
+      .references(() => webhookSubscriptions.id, { onDelete: "cascade" }),
+    contractId: uuid("contract_id"),
+    kind: text("kind").notNull(),
+    payload: jsonb("payload").notNull(),
+    status: webhookStatusEnum("status").notNull().default("PENDING"),
+    attempts: integer("attempts").notNull().default(0),
+    /** When the next retry is due; pending deliveries are picked up by the cron. */
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastError: text("last_error"),
+    deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("webhook_deliveries_status_idx").on(table.status, table.nextAttemptAt),
+    index("webhook_deliveries_subscription_idx").on(table.subscriptionId),
+  ],
+);
+
 export type User = typeof users.$inferSelect;
 export type RentalContract = typeof rentalContracts.$inferSelect;
 export type Guarantee = typeof guarantees.$inferSelect;
@@ -471,5 +528,7 @@ export type Notification = typeof notifications.$inferSelect;
 export type Property = typeof properties.$inferSelect;
 export type Partner = typeof partners.$inferSelect;
 export type ApiKey = typeof apiKeys.$inferSelect;
+export type WebhookSubscription = typeof webhookSubscriptions.$inferSelect;
+export type WebhookDelivery = typeof webhookDeliveries.$inferSelect;
 export type ContractStatus = RentalContract["status"];
 export type PartyRole = Proposal["proposedByRole"];

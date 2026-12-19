@@ -28,6 +28,7 @@ import {
 import { assertTransition } from "@/lib/contract-state";
 import { onChainIdFromReference } from "@/lib/stellar/guarantee-contract";
 import { badRequest, forbidden, notFound } from "./errors";
+import { enqueueWebhooks } from "./webhooks";
 
 const STELLAR_ADDRESS = /^G[A-Z2-7]{55}$/;
 
@@ -590,6 +591,9 @@ export async function notify(
 ) {
   if (!userId) return;
   await executor.insert(notifications).values({ userId, contractId, kind, data });
+
+  // Safexy Core: one recorded, signed, retried delivery per subscribed partner.
+  await enqueueWebhooks(contractId, kind, data, executor).catch(() => {});
 
   const webhookUrl = process.env.NOTIFICATION_WEBHOOK_URL;
   if (webhookUrl) {
