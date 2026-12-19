@@ -734,3 +734,33 @@ pago, como está documentado.
   ajustado en `MD/MAINNET_DEPLOY.md`. El WASM compilado queda en
   `artifacts/safexy_guarantee.wasm` para ejecutar el deploy desde la compu de
   Bernardo.
+
+## 2026-12-19 — Safexy Core completo: API headless, webhooks firmados y evidencia
+
+El Entregable 1 del SOW queda **construido y probado**:
+
+- **API headless `/api/v1`** autenticada por API keys por partner con scopes
+  (`users:read/write`, `guarantees:read/write`, `webhooks:read/write`):
+  usuarios gestionados (idempotentes por alias), garantías (crear, leer,
+  editar, aceptar, rechazar, cancelar) y los **11 movimientos on-chain** vía
+  `POST /guarantees/:id/steps/:step` con firma en dos fases (la API devuelve
+  el XDR, la wallet del usuario firma, se repite con `signedXdr`). Emisión de
+  claves con `npm run core:key` (el secreto se muestra una sola vez).
+- **Webhooks firmados por suscripción** con cola de entregas y reintentos
+  (backoff 1 min → 24 h, 6 intentos, log persistente), fan-out en las 15
+  transiciones de estado y cron `/api/cron/webhooks`. Firma
+  `t=<unix>,v1=<hmac>` con verificación anti-replay (ejemplos Node y Python
+  en la documentación).
+- **Documentación pública** en `/docs` (bilingüe, con ejemplos
+  request/response) y **OpenAPI 3.1** en `/safexy-core-openapi.json`.
+- **Evidencia del entregable** (`MD/SAFEXY_CORE_EVIDENCE.md`): 3 garantías
+  completas —creadas, fondeadas y liquidadas— **a través de la API** con 18
+  transacciones reales en testnet, cubriendo los cuatro movimientos del SOW
+  (create, deposit, return, extend). Hashes verificados en Horizon
+  (`successful: true`).
+- 102 tests en verde (19 archivos), incluido el ciclo de vida completo vía
+  HTTP con scopes, webhooks y firma de dos fases.
+
+Quedan del sprint: el **piloto con una institución** (Entregable 2) y el
+**deploy a mainnet** (Entregable 3, guía lista para Bernardo + la multisig
+el 23).

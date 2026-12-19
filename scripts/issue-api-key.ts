@@ -20,17 +20,24 @@ if (!partnerName || !keyName || !scopesArg) {
   process.exit(1);
 }
 
-const { issueApiKey } = await import("../src/lib/services/partners");
+async function main() {
+  const { issueApiKey } = await import("../src/lib/services/partners");
 
-const scopes = scopesArg.split(",").map((scope) => scope.trim()).filter(Boolean);
-const { partner, key, secret } = await issueApiKey({
-  partnerName,
-  keyName,
-  scopes,
+  const scopes = scopesArg.split(",").map((scope) => scope.trim()).filter(Boolean);
+  const { partner, key, secret } = await issueApiKey({
+    partnerName,
+    keyName,
+    scopes,
+  });
+
+  console.log(`Partner:  ${partner.name} (${partner.id})`);
+  console.log(`Key:      ${key.name} — prefix ${key.keyPrefix}`);
+  console.log(`Scopes:   ${scopes.join(", ")}`);
+  console.log("");
+  console.log(`API key (shown once, store it now): ${secret}`);
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
 });
-
-console.log(`Partner:  ${partner.name} (${partner.id})`);
-console.log(`Key:      ${key.name} — prefix ${key.keyPrefix}`);
-console.log(`Scopes:   ${scopes.join(", ")}`);
-console.log("");
-console.log(`API key (shown once, store it now): ${secret}`);
