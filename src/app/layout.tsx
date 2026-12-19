@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { getDictionary } from "@/lib/i18n";
 import { getLocale, getTheme } from "@/lib/i18n/server";
 import { serverEnv } from "@/lib/env";
+import { explorerContractUrl } from "@/lib/stellar/network";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -52,7 +53,7 @@ export default async function RootLayout({
               <div className="flex items-center gap-4">
                 {contractId && (
                   <a
-                    href={`https://stellar.expert/explorer/testnet/contract/${contractId}`}
+                    href={explorerContractUrl(contractId)}
                     target="_blank"
                     rel="noreferrer"
                     className="font-mono hover:text-fg hover:underline"

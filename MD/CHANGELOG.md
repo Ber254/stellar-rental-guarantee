@@ -702,3 +702,26 @@ entradas viejas de este changelog).
 
 Sin cambios de alcance del Instaward 2: sus entregables siguen esperando el
 pago, como está documentado.
+
+## 2026-12-18 — Pago del Instaward 2: arranca el sprint y el deploy a mainnet
+
+- **El pago del Instaward 2 aterrizó** (43.079,46 XLM de `SDF Growth Hot 1`,
+  tx `66dc1a9f46fdb011391b11fcd0f870d26f91a6ea8d7826ab10fb8eddbbac1693`).
+  Con la regla de "pago primero" cumplida, el sprint de 30 días corre **desde
+  hoy hasta 2027-01-17** y arrancan los tres entregables del SOW
+  (`MD/INSTAWARD2_APPLICATION_EN.md`): Safexy Core (API headless + sandbox +
+  webhooks), piloto con una institución, y review de seguridad + deploy a
+  mainnet sin fondos reales.
+- **Plan de claves para mainnet** documentado en `MD/MAINNET_DEPLOY.md`:
+  admin = la cuenta de Bernardo (`GCDC…KAKA`) en el deploy — se traspasa a la
+  multisig 2-de-2 después con `propose_admin`/`accept_admin` — y **clave
+  caliente nueva y separada** para el servidor (`GARYNX…IDZV`, identidad
+  `safexy-hot`). Cumple `check-key-separation.ts`, que en mainnet **rompe el
+  build** si admin y clave caliente coinciden.
+- **USDC de mainnet verificado contra la documentación oficial de Circle**:
+  emisor `GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN`; SAC
+  `CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75` derivado con
+  `stellar contract id asset`.
+- **Los links del explorer ya no asumen testnet**: `explorerContractUrl` en
+  `src/lib/stellar/network.ts`, usado por el certificado de la garantía y el
+  footer. Antes apuntaban a testnet fijo incluso con el producto en mainnet.

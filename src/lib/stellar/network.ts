@@ -42,6 +42,13 @@ export function explorerAccountUrl(
   return `https://stellar.expert/explorer/${network ?? explorerNetworkSegment()}/account/${address}`;
 }
 
+export function explorerContractUrl(
+  contractId: string,
+  network?: "public" | "testnet",
+): string {
+  return `https://stellar.expert/explorer/${network ?? explorerNetworkSegment()}/contract/${contractId}`;
+}
+
 export function shortenAddress(address: string, size = 4): string {
   if (address.length <= size * 2 + 3) return address;
   return `${address.slice(0, size + 1)}…${address.slice(-size)}`;

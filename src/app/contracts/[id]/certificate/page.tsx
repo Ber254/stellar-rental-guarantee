@@ -7,7 +7,11 @@ import { getDictionary } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { formatUsdc } from "@/lib/money";
 import { getContractDetail } from "@/lib/services/contracts";
-import { explorerTxUrl, networkConfig } from "@/lib/stellar/network";
+import {
+  explorerContractUrl,
+  explorerTxUrl,
+  networkConfig,
+} from "@/lib/stellar/network";
 
 function formatDate(value: Date) {
   return new Date(value).toISOString().slice(0, 10);
@@ -38,7 +42,7 @@ export default async function ContractCertificatePage({
   const latestRealTx = detail.transactions.find((tx) => tx.txHash && !tx.simulated);
   const explorerUrl = latestRealTx?.txHash
     ? explorerTxUrl(latestRealTx.txHash)
-    : `https://stellar.expert/explorer/testnet/contract/${sorobanContractId}`;
+    : explorerContractUrl(sorobanContractId);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
