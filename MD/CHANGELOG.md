@@ -725,3 +725,12 @@ pago, como está documentado.
 - **Los links del explorer ya no asumen testnet**: `explorerContractUrl` en
   `src/lib/stellar/network.ts`, usado por el certificado de la garantía y el
   footer. Antes apuntaban a testnet fijo incluso con el producto en mainnet.
+- **Decisión de Bernardo (por chat, última hora del 18): wallet de pagos
+  separada de la wallet del proyecto.** `GCDC…KAKA` queda solo para recibir los
+  grants; el proyecto usa una wallet nueva que pasa a ser **compartida 2-de-2**
+  el 23/12 (Guillermo + Bernardo). El deploy a mainnet se hace con esa wallet
+  nueva como admin — misma dirección antes y después de la multisig, así que el
+  contrato no se toca. Guía sin tecnicismos en `MD/GUIA_BERNARDO.md`; runbook
+  ajustado en `MD/MAINNET_DEPLOY.md`. El WASM compilado queda en
+  `artifacts/safexy_guarantee.wasm` para ejecutar el deploy desde la compu de
+  Bernardo.

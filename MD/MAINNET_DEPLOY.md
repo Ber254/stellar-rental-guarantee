@@ -1,75 +1,69 @@
 # Deploy a mainnet — guía de ejecución
 
-Preparado el **2026-12-18**. Es la evidencia del entregable 3 del Instaward 2
-("security review + mainnet deployment", sin fondos reales de usuarios) y del
-ítem **"Lancé en mainnet"** de Ship It Argentina (Golden Ticket: contrato o app
-en mainnet con una transacción real hecha desde el producto).
+Preparado el **2026-12-18**, ajustado el **2026-12-18** tras la charla con
+Bernardo: **la wallet de pagos se separa de la wallet del proyecto**, y la del
+proyecto pasa a ser **compartida 2-de-2** (Guillermo + Bernardo). Es la
+evidencia del entregable 3 del Instaward 2 ("security review + mainnet
+deployment", sin fondos reales de usuarios) y del ítem **"Lancé en mainnet"**
+de Ship It Argentina (Golden Ticket: contrato o app en mainnet con una
+transacción real hecha desde el producto).
 
 Las reglas de claves viven en `MD/CLAVES.md`; este documento es la ejecución.
+La guía sin tecnicismos para Bernardo está en `MD/GUIA_BERNARDO.md`.
 
 ## 1. Cuentas y roles
 
 | Rol | Cuenta | Quién tiene la clave |
 | --- | --- | --- |
-| Deployer y admin del contrato (por ahora) | `GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA` | Bernardo (la billetera que recibió el pago del Instaward) |
-| Tesorería (por ahora, la misma; se rota después) | `GCDC…KAKA` | Bernardo |
-| Clave caliente del servidor (`PLATFORM_SECRET_KEY`) | `GARYNX4ZK6NDQZV7QE7VXZCWVCRI764ON7HEY7NMM2XXPDZBPSYEIDZV` | Identidad `safexy-hot` del CLI en esta PC + Vercel |
+| **Wallet de pagos** (solo recibe los grants; no se mezcla con el proyecto) | `GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA` | Bernardo |
+| **Wallet del proyecto** (admin del contrato y tesorería; se crea nueva) | *(sale del paso 2 de la guía de Bernardo)* | Maestra temporal en la compu de Bernardo (+ respaldo Bitwarden). El **23/12** se convierte en **multisig 2-de-2** (Guillermo + Bernardo, thresholds 2, master weight 0) — misma dirección, sin tocar el contrato |
+| **Clave caliente del servidor** (`PLATFORM_SECRET_KEY`) | `GARYNX4ZK6NDQZV7QE7VXZCWVCRI764ON7HEY7NMM2XXPDZBPSYEIDZV` (identidad `safexy-hot`) | Solo esta PC + Vercel. Únicamente paga fees y fee-bumps |
+| Firmantes personales | `guille`, `berna` (se generan en sus propios dispositivos) | Cada uno respalda la suya en Bitwarden |
 
-**Separación de claves cumplida:** el admin (`GCDC…KAKA`) no es la clave
-caliente (`GARYNX…`). `npm run build` corre `scripts/check-key-separation.ts`
-y en mainnet **falla** si coinciden, así que un build verde lo prueba.
+**Separación de claves cumplida:** la clave caliente (`GARYNX…`) nunca es la
+admin. `npm run build` corre `scripts/check-key-separation.ts` y en mainnet
+**falla** si coinciden, así que un build verde lo prueba.
 
-**Pendiente dentro del sprint:** traspasar el admin a la multisig 2-de-2
-(Guillermo + Bernardo) con `propose_admin` / `accept_admin` y crear la
-tesorería separada, según `MD/CLAVES.md` §4. El contrato lo soporta en dos
-pasos; por eso el deploy puede empezar con admin simple sin riesgo residual.
+**Ventana del 19 al 23:** la wallet del proyecto queda con control de una sola
+firma (la maestra de Bernardo) hasta que se arma la multisig. No hay fondos de
+usuarios reales de por medio (el SOW los excluye), y la dirección del admin no
+cambia al convertirla en 2-de-2: el contrato no se toca.
 
-## 2. Prerrequisito — la firma
+## 2. Fondear la wallet del proyecto
 
-Solo esto lo hace una persona: cargar la llave de `GCDC…KAKA` en la PC, en una
-terminal (nunca en un chat):
+La wallet de pagos manda ~9 XLM a la wallet del proyecto y queda en paz
+(reserva base: 1 XLM). **Los montos van en stroops: 9 XLM = `90_000_000`.**
 
 ```bash
-stellar keys add deployer --secret-key
+stellar tx new payment --source-account pagos --network mainnet \
+  --destination <PROYECTO> --amount 90_000_000
 ```
 
-Comprobar: `stellar keys address deployer` tiene que dar `GCDC…KAKA`.
+## 3. Deploy del contrato
 
-## 3. Fondear la clave caliente (~3 XLM)
-
-La clave caliente solo paga fees y hace fee-bumps; saldo bajo, se recarga.
-
-```bash
-stellar tx new payment --source deployer --network mainnet \
-  --destination GARYNX4ZK6NDQZV7QE7VXZCWVCRI764ON7HEY7NMM2XXPDZBPSYEIDZV \
-  --amount 3
-```
-
-## 4. Deploy del contrato
-
-WASM: `contracts/target/wasm32v1-none/release/safexy_guarantee.wasm`
-(18,8 KB, build del 2026-12-18, 37 tests de Rust en verde).
+WASM: `artifacts/safexy_guarantee.wasm` (18,8 KB, build del 2026-12-18, 37
+tests de Rust en verde). Se corre desde la compu que tenga la identidad
+`proyecto` (la de Bernardo).
 
 ```bash
-cd contracts
 stellar contract deploy \
-  --wasm target/wasm32v1-none/release/safexy_guarantee.wasm \
-  --source-account deployer \
+  --wasm artifacts/safexy_guarantee.wasm \
+  --source-account proyecto \
   --network mainnet \
   --alias safexy-mainnet \
   -- \
-  --admin GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA \
-  --treasury GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA \
+  --admin <PROYECTO> \
+  --treasury <PROYECTO> \
   --fee_bps 50
 ```
 
 Costo estimado: ~2 XLM de reserva por el WASM + la instancia, más centavos de
-fee. Con el saldo de `GCDC…KAKA` (~10,5 XLM el 2026-12-18) entra de sobra.
+fee. Con 9 XLM entra de sobra.
 
 Guarda el hash de la transacción de deploy y el ID del contrato: son la
 evidencia para Ship It e Instaward 2.
 
-## 5. Configuración del producto contra mainnet
+## 4. Configuración del producto contra mainnet
 
 Variables de entorno (Vercel → Preview, o `.env.local` para correr local):
 el código ya las lee todas en `src/lib/env.ts`, sin cambios de código.
@@ -93,10 +87,11 @@ el código ya las lee todas en `src/lib/env.ts`, sin cambios de código.
 - Producción sigue en testnet (el sandbox del entregable 1 es testnet). La
   pasada por mainnet se hace con un deployment Preview y la misma base.
 
-## 6. Primera transacción real desde el producto
+## 5. Primera transacción real desde el producto
 
 1. Levantar el producto con la configuración de arriba.
-2. Entrar con una cuenta que tenga XLM para fees (la propia `GCDC…KAKA` sirve).
+2. La wallet integrada es **Freighter** (`@stellar/freighter-api`): importar
+   una cuenta con XLM para fees (la wallet del proyecto sirve).
 3. Crear una garantía desde la UI ("Registrar escrow"): eso firma
    `create_guarantee` con la billetera del usuario a través del producto.
    **No mueve fondos**: el fondeo (`fund_guarantee`) es un paso aparte y queda
@@ -105,21 +100,40 @@ el código ya las lee todas en `src/lib/env.ts`, sin cambios de código.
 Esa transacción es la "transacción real hecha desde tu producto" que pide Ship
 It. Publicar ambos links (deploy + `create_guarantee`) en stellar.expert.
 
-## 7. Verificación
+## 6. Verificación
 
 ```bash
-stellar contract invoke --id $CONTRATO --source deployer --network mainnet -- get_config
+stellar contract invoke --id <CONTRATO> --source-account proyecto --network mainnet -- get_config
 ```
 
-- `admin` = `GCDC…KAKA`, `treasury` = `GCDC…KAKA`, `fee_bps` = 50.
+- `admin` = `<PROYECTO>`, `treasury` = `<PROYECTO>`, `fee_bps` = 50.
 - `npm run build` imprime `Key separation: ok`.
 - Links públicos: `https://stellar.expert/explorer/public/tx/<hash>`.
 
-## 8. Después del deploy (dentro del sprint)
+## 7. El 23/12 — la wallet del proyecto se vuelve compartida 2-de-2
 
-1. Multisig 2-de-2 de admin + tesorería separada (`MD/CLAVES.md` §4, ensayado
-   en testnet el 2026-12-06): `propose_admin` desde `GCDC…KAKA` y
-   `accept_admin` desde la multisig.
+Mismo procedimiento que `MD/CLAVES.md` §4.2, ensayado en testnet el
+2026-12-06. **En este orden** (para no quedar afuera a mitad de camino); las
+dos las firma Bernardo con la clave maestra, que después deja de servir:
+
+```bash
+stellar tx new set-options --source-account proyecto --network mainnet \
+  --signer <G_GUILLE> --signer-weight 1
+
+stellar tx new set-options --source-account proyecto --network mainnet \
+  --signer <G_BERNA> --signer-weight 1 --master-weight 0 \
+  --low-threshold 2 --med-threshold 2 --high-threshold 2
+```
+
+Comprobar en Horizon: umbrales en 2, dos firmantes con peso 1, maestra en 0.
+Con una sola firma la red responde `TxBadAuth` y no cambia nada. Desde acá el
+admin del contrato (misma dirección) es la **multisig**: la maestra descartada
+ya no sirve, y la separación de la wallet de pagos queda cerrada.
+
+## 8. Después (dentro del sprint)
+
+1. Tesorería separada con `set_treasury` (admin multisig, dos firmas) si hace
+   falta separarla del admin.
 2. Respaldar `safexy-hot` en el gestor de contraseñas compartido (fuera de
    esta máquina).
 3. Recargar la clave caliente solo cuando haga falta; nunca dejar saldo de más.
