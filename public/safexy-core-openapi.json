@@ -1,0 +1,379 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Safexy Core API",
+    "version": "1.0.0",
+    "description": "Headless API for rental guarantees on Stellar (Soroban + USDC). Per-partner scoped API keys and signed webhooks on every state transition. Runs on Stellar testnet."
+  },
+  "servers": [
+    { "url": "https://rental-guarantee-stellar.vercel.app", "description": "Sandbox (Stellar testnet)" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/v1/users": {
+      "post": {
+        "summary": "Register (or fetch) a partner's end user",
+        "operationId": "createUser",
+        "security": [{ "bearerAuth": ["users:write"] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ManagedUser" },
+              "example": {
+                "alias": "ana.sanchez",
+                "name": "Ana",
+                "lastName": "Sanchez",
+                "wallet": "GDGZ7E2PJZ33M2X7EDDZ65KJCJWQP5QCZWDEBHSBRNHNQRYCGMHXJGBH"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "created": { "type": "boolean" },
+                    "user": { "$ref": "#/components/schemas/User" }
+                  }
+                }
+              }
+            }
+          },
+          "200": { "description": "Existing user returned (idempotent by alias)" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "403": { "$ref": "#/components/responses/InsufficientScope" },
+          "422": { "$ref": "#/components/responses/InvalidInput" }
+        }
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "summary": "Read a user",
+        "operationId": "getUser",
+        "security": [{ "bearerAuth": ["users:read"] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": {
+            "description": "The user",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/User" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/v1/guarantees": {
+      "get": {
+        "summary": "List the guarantees of the acting user",
+        "operationId": "listGuarantees",
+        "security": [{ "bearerAuth": ["guarantees:read"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }],
+        "responses": {
+          "200": { "description": "Guarantee list", "content": { "application/json": { "schema": { "type": "object", "properties": { "contracts": { "type": "array", "items": { "$ref": "#/components/schemas/Contract" } } } } } } }
+        }
+      },
+      "post": {
+        "summary": "Create a guarantee request (the acting user is the guarantor)",
+        "operationId": "createGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateGuarantee" },
+              "example": {
+                "landlordAlias": "beto.lopez",
+                "guarantorWallet": "GDGZ7E2PJZ33M2X7EDDZ65KJCJWQP5QCZWDEBHSBRNHNQRYCGMHXJGBH",
+                "guaranteeAmount": "100",
+                "startDate": "2026-12-01",
+                "endDate": "2027-11-30"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Guarantee created",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "contract": { "$ref": "#/components/schemas/Contract" } } } } }
+          },
+          "422": { "$ref": "#/components/responses/InvalidInput" }
+        }
+      }
+    },
+    "/api/v1/guarantees/{id}": {
+      "get": {
+        "summary": "Read one guarantee with its proposals, agreement and transactions",
+        "operationId": "getGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:read"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }, { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": {
+          "200": { "description": "Guarantee detail" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "summary": "Edit a guarantee while still pending acceptance",
+        "operationId": "updateGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }, { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Updated" } }
+      }
+    },
+    "/api/v1/guarantees/{id}/accept": {
+      "post": {
+        "summary": "The landlord accepts the guarantee request",
+        "operationId": "acceptGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }, { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Accepted" } }
+      }
+    },
+    "/api/v1/guarantees/{id}/reject": {
+      "post": {
+        "summary": "The landlord rejects the request, with a reason",
+        "operationId": "rejectGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }, { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "properties": { "reason": { "type": "string" } }, "required": ["reason"] } } }
+        },
+        "responses": { "200": { "description": "Rejected" } }
+      }
+    },
+    "/api/v1/guarantees/{id}/cancel": {
+      "post": {
+        "summary": "The guarantor withdraws the request before anyone responded",
+        "operationId": "cancelGuarantee",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [{ "$ref": "#/components/parameters/Actor" }, { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Withdrawn" } }
+      }
+    },
+    "/api/v1/guarantees/{id}/steps/{step}": {
+      "post": {
+        "summary": "Run an on-chain movement (two-phase signing)",
+        "description": "Phase 1: POST without signedXdr returns { outcome: { mode: \"sign\", xdr } } for the user's wallet to sign. Phase 2: repeat with signedXdr to submit. Platform-signed steps (execute) and sandbox demo wallets answer mode: \"done\" with the transaction hash right away.",
+        "operationId": "runStep",
+        "security": [{ "bearerAuth": ["guarantees:write"] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Actor" },
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          {
+            "name": "step",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["create", "fund", "cancel", "propose", "accept", "reject", "execute", "return-unilateral", "extend-propose", "extend-accept", "extend-cancel"]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StepBody" },
+              "examples": {
+                "propose": { "value": { "propose": { "toGuarantor": "90", "toLandlord": "10" } } },
+                "return-unilateral": { "value": { "returnUnilateral": { "amount": "20" } } },
+                "extend-propose": { "value": { "extension": { "newEndDate": "2028-11-30", "newAmount": "150" } } },
+                "phase-2": { "value": { "signedXdr": "AAAAAgAAAA..." } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Step outcome",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "outcome": {
+                      "oneOf": [
+                        { "type": "object", "properties": { "mode": { "const": "sign" }, "step": { "type": "string" }, "xdr": { "type": "string" } } },
+                        { "type": "object", "properties": { "mode": { "const": "done" }, "step": { "type": "string" }, "txHash": { "type": ["string", "null"] }, "simulated": { "type": "boolean" } } }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": { "description": "Invalid transition for the guarantee's current state", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+        }
+      }
+    },
+    "/api/v1/webhooks": {
+      "get": {
+        "summary": "List webhook subscriptions (the secret is never returned)",
+        "operationId": "listWebhooks",
+        "security": [{ "bearerAuth": ["webhooks:read"] }],
+        "responses": { "200": { "description": "Subscriptions" } }
+      },
+      "post": {
+        "summary": "Create a webhook subscription",
+        "description": "The signing secret is returned once, at creation. With empty events the subscription receives every state transition.",
+        "operationId": "createWebhook",
+        "security": [{ "bearerAuth": ["webhooks:write"] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": { "type": "string", "format": "uri" },
+                  "events": { "type": "array", "items": { "type": "string" } }
+                },
+                "required": ["url"]
+              },
+              "example": { "url": "https://tu-sistema.com/safexy", "events": [] }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription created; `secret` shown once",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "webhook": { "type": "object" },
+                    "secret": { "type": "string", "examples": ["whsec_9f3a..."] }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{id}": {
+      "delete": {
+        "summary": "Deactivate a webhook subscription (the delivery log is kept)",
+        "operationId": "deleteWebhook",
+        "security": [{ "bearerAuth": ["webhooks:write"] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Deactivated" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Safexy Core API key (sfk_<prefix>_<secret>), issued per partner with scopes: users:read, users:write, guarantees:read, guarantees:write, webhooks:read, webhooks:write."
+      }
+    },
+    "parameters": {
+      "Actor": {
+        "name": "x-safexy-user-id",
+        "in": "header",
+        "required": true,
+        "description": "The partner's end user the request acts for.",
+        "schema": { "type": "string", "format": "uuid" }
+      }
+    },
+    "schemas": {
+      "ManagedUser": {
+        "type": "object",
+        "properties": {
+          "alias": { "type": "string", "minLength": 3, "maxLength": 30 },
+          "name": { "type": "string" },
+          "lastName": { "type": "string" },
+          "email": { "type": "string", "format": "email" },
+          "wallet": { "type": "string", "pattern": "^G[A-Z2-7]{55}$" }
+        },
+        "required": ["alias", "name"]
+      },
+      "User": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "alias": { "type": "string" },
+          "name": { "type": "string" },
+          "stellarAddress": { "type": ["string", "null"] }
+        }
+      },
+      "CreateGuarantee": {
+        "type": "object",
+        "properties": {
+          "landlordAlias": { "type": "string" },
+          "guarantorWallet": { "type": "string", "pattern": "^G[A-Z2-7]{55}$" },
+          "guaranteeAmount": { "type": "string", "pattern": "^\\d+(\\.\\d{1,7})?$" },
+          "rentAmount": { "type": "string" },
+          "agencyFeeAmount": { "type": "string" },
+          "propertyLabel": { "type": "string" },
+          "propertyAddress": { "type": "string" },
+          "startDate": { "type": "string", "format": "date" },
+          "endDate": { "type": "string", "format": "date" },
+          "notes": { "type": "string" }
+        },
+        "required": ["landlordAlias", "guarantorWallet", "guaranteeAmount", "startDate", "endDate"]
+      },
+      "Contract": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "reference": { "type": "string", "examples": ["SFX-2026-000123"] },
+          "status": { "type": "string" }
+        }
+      },
+      "StepBody": {
+        "type": "object",
+        "properties": {
+          "propose": {
+            "type": "object",
+            "properties": { "toGuarantor": { "type": "string" }, "toLandlord": { "type": "string" }, "reason": { "type": "string" } }
+          },
+          "returnUnilateral": { "type": "object", "properties": { "amount": { "type": "string" } } },
+          "extension": { "type": "object", "properties": { "newEndDate": { "type": "string", "format": "date" }, "newAmount": { "type": "string" } } },
+          "signedXdr": { "type": "string" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "code": {
+            "type": "string",
+            "examples": ["invalidInput", "invalidApiKey", "insufficientScope", "contractNotFound", "notAParty", "invalidTransition"]
+          }
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing, invalid or revoked API key",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "InsufficientScope": {
+        "description": "The API key does not hold the required scope",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "No such resource",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "InvalidInput": {
+        "description": "Validation failed",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    }
+  },
+  "x-webhooks-signature": {
+    "scheme": "t=<unix>,v1=<hex hmac-sha256 of \"<t>.<body>\" with the subscription secret>",
+    "headers": ["x-safexy-event", "x-safexy-delivery", "x-safexy-signature"],
+    "retries": "backoff 1m, 5m, 30m, 2h, 6h, 24h — up to 6 attempts, then FAILED"
+  }
+}

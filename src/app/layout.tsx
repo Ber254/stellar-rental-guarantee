@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { I18nProvider } from "@/components/i18n-provider";
@@ -32,6 +33,7 @@ export default async function RootLayout({
   children: ReactNode;
 }) {
   const [locale, theme] = await Promise.all([getLocale(), getTheme()]);
+  const isEs = locale === "es";
   const contractId = serverEnv.sorobanContractId();
   const dictionary = getDictionary(locale);
 
@@ -51,6 +53,12 @@ export default async function RootLayout({
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
               <span>Safexy · Non-custodial rental guarantees on Stellar (Soroban + USDC)</span>
               <div className="flex items-center gap-4">
+                <Link
+                  href="/docs"
+                  className="font-semibold hover:text-fg hover:underline"
+                >
+                  API {isEs ? "para partners" : "for partners"} →
+                </Link>
                 {contractId && (
                   <a
                     href={explorerContractUrl(contractId)}
