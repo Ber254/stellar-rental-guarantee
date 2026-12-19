@@ -2,8 +2,20 @@ import { eq } from "drizzle-orm";
 
 import { apiKeyMatches, apiKeyPrefix, hasScope } from "@/lib/api-keys";
 import { db } from "@/lib/db";
-import { apiKeys, partners, type ApiKey, type Partner } from "@/lib/db/schema";
-import { forbidden, unauthorized } from "@/lib/services/errors";
+import {
+  apiKeys,
+  partners,
+  users,
+  type ApiKey,
+  type Partner,
+  type User,
+} from "@/lib/db/schema";
+import {
+  badRequest,
+  forbidden,
+  notFound,
+  unauthorized,
+} from "@/lib/services/errors";
 
 export type AuthenticatedPartner = {
   key: ApiKey;
@@ -50,4 +62,19 @@ export async function authenticateApiKey(
   }
 
   return row;
+}
+
+/**
+ * The end user a partner is acting for, from the `x-safexy-user-id` header.
+ * Partner keys are powerful by design (the platform issued them); the header
+ * only says which of the partner's users each request is about.
+ */
+export async function apiActor(request: Request): Promise<User> {
+  const userId = request.headers.get("x-safexy-user-id")?.trim();
+  if (!userId) {
+    throw badRequest("Missing x-safexy-user-id header", "invalidInput");
+  }
+  const [user] = await db.select().from(users).where(eq(users.id, userId));
+  if (!user) throw notFound("No user with that id", "aliasNotFound");
+  return user;
 }

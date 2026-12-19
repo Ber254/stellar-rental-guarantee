@@ -1,5 +1,5 @@
 import { config } from "dotenv";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 config({ path: ".env.local" });
@@ -105,13 +105,27 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
       reference: "SFX-2026-000001",
     });
 
+    // Scoped to this test's subscriptions: the DB is shared across test files.
     const rows = await db!
       .select()
       .from(schema!.webhookDeliveries)
-      .where(eq(schema!.webhookDeliveries.kind, "GUARANTEE_RECEIVED"));
+      .where(
+        and(
+          eq(schema!.webhookDeliveries.kind, "GUARANTEE_RECEIVED"),
+          eq(schema!.webhookDeliveries.subscriptionId, all.subscription.id),
+        ),
+      );
     expect(rows).toHaveLength(1);
-    expect(rows[0].subscriptionId).toBe(all.subscription.id);
-    expect(fundedOnly.subscription.id).not.toBe(rows[0].subscriptionId);
+    const otherRows = await db!
+      .select()
+      .from(schema!.webhookDeliveries)
+      .where(
+        and(
+          eq(schema!.webhookDeliveries.kind, "GUARANTEE_RECEIVED"),
+          eq(schema!.webhookDeliveries.subscriptionId, fundedOnly.subscription.id),
+        ),
+      );
+    expect(otherRows).toHaveLength(0);
   });
 
   it("records the payload exactly as it will be sent", async () => {
