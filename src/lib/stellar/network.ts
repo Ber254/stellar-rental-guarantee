@@ -146,38 +146,49 @@ export type RecentPayment = {
  * The last native-asset payments in and out of an account, straight from
  * Horizon. Used by the transparency page so a deposit can be pointed at: a
  * balance alone does not show *when* money arrived or *who* sent it.
+ *
+ * Returns `[]` when the account genuinely has no payments and `null` when the
+ * read failed, so callers can tell an empty wallet from a broken read.
  */
 export async function fetchRecentPayments(
   address: string,
   limit = 6,
   horizonUrl = serverEnv.stellarHorizonUrl(),
-): Promise<RecentPayment[]> {
+): Promise<RecentPayment[] | null> {
   try {
     const response = await fetch(
       `${horizonUrl}/accounts/${address}/payments?order=desc&limit=${limit}`,
       { cache: "no-store" },
     );
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const data = (await response.json()) as {
       _embedded?: { records?: Record<string, unknown>[] };
     };
     return (data._embedded?.records ?? [])
       .filter((p) => p.type === "payment" || p.type === "create_account")
       .map((p) => {
-        const incoming = String(p.to ?? "") === address;
+        // A create_account record names `funder`/`account`, not `to`/`from`.
+        const incoming =
+          p.type === "create_account"
+            ? String(p.account ?? "") === address
+            : String(p.to ?? "") === address;
         const amount =
           p.type === "create_account" ? String(p.starting_balance ?? "0") : String(p.amount ?? "0");
+        const counterparty =
+          p.type === "create_account"
+            ? String(incoming ? (p.funder ?? "") : (p.account ?? ""))
+            : String(incoming ? (p.from ?? "") : (p.to ?? ""));
         return {
           id: String(p.id ?? ""),
           hash: String(p.transaction_hash ?? ""),
           at: String(p.created_at ?? ""),
           direction: incoming ? ("in" as const) : ("out" as const),
-          counterparty: String(incoming ? (p.from ?? "") : (p.to ?? "")),
+          counterparty,
           amount,
           asset: p.asset_type === "native" ? "XLM" : String(p.asset_code ?? "asset"),
         };
       });
   } catch {
-    return [];
+    return null;
   }
 }

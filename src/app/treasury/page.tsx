@@ -94,9 +94,15 @@ export default async function TreasuryPage() {
             : "The most recent payments on that wallet, each with its network transaction."
         }
       >
-        {payments.length === 0 ? (
+        {payments === null ? (
           <p className="text-sm text-muted">
             {isEs ? "No se pudieron leer los movimientos." : "No movements could be read."}
+          </p>
+        ) : payments.length === 0 ? (
+          <p className="text-sm text-muted">
+            {isEs
+              ? "Todavía no hay movimientos en esta wallet."
+              : "This wallet has no movements yet."}
           </p>
         ) : (
           <ul className="divide-y divide-line/70">
@@ -121,7 +127,7 @@ export default async function TreasuryPage() {
                     {payment.asset}
                   </p>
                   <p className="truncate text-xs text-muted">
-                    {new Date(payment.at).toLocaleString("es-AR")} ·{" "}
+                    {new Date(payment.at).toLocaleString(isEs ? "es-AR" : "en-US")} ·{" "}
                     {shortenAddress(payment.counterparty)}
                   </p>
                 </div>
