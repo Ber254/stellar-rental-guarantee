@@ -773,3 +773,26 @@ El Entregable 1 del SOW queda **construido y probado**:
 Quedan del sprint: el **piloto con una institución** (Entregable 2) y el
 **deploy a mainnet** (Entregable 3, guía lista para Bernardo + la multisig
 el 23).
+
+## 2026-12-19 (mediodía) — MAINNET: contrato desplegado y verificado
+
+**El contrato de Safexy está en la red principal de Stellar.** Entregable 3
+del Instaward 2 cerrado, e ítem "Lancé en mainnet" de Ship It entregado (en
+revisión → Golden Ticket).
+
+- **Contrato:** `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`
+- **Tx de subida del WASM:** `be521d4c2b767ec5c41a187d7c8f4c35454ee15acb9df0be67b666e2a1464e9c`
+- **Tx de creación del contrato:** `c1e6b9071342bd69d6a26c8b4663c25baae040723908f592c6618bb505cdf31c`
+- **`get_config` verificado on-chain:** admin = treasury =
+  `GD6QUTSGLVKHUKP6UIS6ZCGU2OSLOKB6IPKR5TZWK2OLBNDH4CPU4WEU` (wallet del
+  proyecto, creada por Bernardo), fee_bps = 50.
+- **Arquitectura de cuentas respetada:** la wallet de pagos `GCDC…KAKA` solo
+  fondeó la wallet del proyecto desde su app (3 pagos: 9 + 14,58 + 14,1 XLM);
+  su clave nunca tocó una terminal. La wallet del proyecto administra el
+  contrato y pasa a multisig 2-de-2 el 23.
+- **Costo real del deploy: ~27 XLM** — el fee de recursos del WASM de 19 KB
+  es ~26,8 XLM (escritura + alquiler), muy por encima de la estimación
+  inicial de ~2. Quedan ~14,3 XLM en la wallet del proyecto.
+- **Ajuste técnico:** el RPC público de mainnet de SDF ya no existe
+  ("Bring Your Own"): el deploy usa `https://mainnet.sorobanrpc.com` +
+  `--network-passphrase` explícito.

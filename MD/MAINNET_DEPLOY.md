@@ -1,5 +1,23 @@
 # Deploy a mainnet — guía de ejecución
 
+## ✅ DESPLEGADO — 2026-12-19
+
+| Dato | Valor |
+| --- | --- |
+| **Contrato (mainnet)** | `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y` |
+| Tx de subida del WASM | `be521d4c2b767ec5c41a187d7c8f4c35454ee15acb9df0be67b666e2a1464e9c` |
+| Tx de creación del contrato | `c1e6b9071342bd69d6a26c8b4663c25baae040723908f592c6618bb505cdf31c` |
+| `get_config` verificado | admin = treasury = `GD6Q…U4WEU`, fee_bps = 50 |
+| Wallet del proyecto (admin) | `GD6QUTSGLVKHUKP6UIS6ZCGU2OSLOKB6IPKR5TZWK2OLBNDH4CPU4WEU` |
+| Wallet de pagos (solo fondeó) | `GCDC372IQRY6CL4MQHNASJVSW6IJ6PIHPQU2HCI3524BKQXC4H25KAKA` |
+| Costo real | ~27 XLM (el fee de recursos del WASM de 19 KB es ~26,8, no ~2 como se estimaba) |
+
+**Lecciones del deploy (para el próximo):**
+- El RPC público de mainnet de SDF ya no existe: hay que pasar
+  `--rpc-url https://mainnet.sorobanrpc.com` y
+  `--network-passphrase "Public Global Stellar Network ; September 2015"`.
+- La wallet del proyecto necesitó ~28 XLM libres para el deploy.
+
 Preparado el **2026-12-18**, ajustado el **2026-12-18** tras la charla con
 Bernardo: **la wallet de pagos se separa de la wallet del proyecto**, y la del
 proyecto pasa a ser **compartida 2-de-2** (Guillermo + Bernardo). Es la
