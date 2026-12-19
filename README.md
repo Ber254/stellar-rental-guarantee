@@ -2,15 +2,15 @@
 
 [![CI](https://github.com/Ber254/stellar-rental-guarantee/actions/workflows/ci.yml/badge.svg)](https://github.com/Ber254/stellar-rental-guarantee/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Stellar testnet](https://img.shields.io/badge/Stellar-testnet-14b8e6)
-![Contract tests](https://img.shields.io/badge/contract%20tests-37-green)
-![App tests](https://img.shields.io/badge/app%20tests-77-green)
+![Stellar mainnet](https://img.shields.io/badge/Stellar-mainnet-14b8e6)
+![Contract tests](https://img.shields.io/badge/contract%20tests-40-green)
+![App tests](https://img.shields.io/badge/app%20tests-102-green)
 
 ## Try it in 60 seconds
 
-**Lanzamiento del domingo 20 de diciembre:** llevamos el contrato de garantías
-a **mainnet** — el mismo escrow de testnet, con fondos reales, para que la
-garantía de alquiler deje de ser una demo y pase a ser un producto.
+**Mainnet: lanzado el sábado 19 de diciembre de 2026.** El mismo escrow de
+testnet vive ahora en la red principal de Stellar:
+`CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`.
 
 1. Open **https://rental-guarantee-stellar.vercel.app**
 2. Click **"Entrar como Garante"** (no sign-up, no wallet, nothing to install).
@@ -53,7 +53,7 @@ supports repeated **partial** returns (the remainder stays locked), a
 **0.5% fee** on what is returned, and **extensions** that grow or shrink the
 locked amount.
 
-- Money: USDC on **Stellar testnet** (no custom token, no mainnet in the MVP).
+- Money: USDC on Stellar — testnet sandbox + contract on **mainnet** (no custom token).
 - Escrow: Soroban smart contract in `contracts/safexy-guarantee`.
 - App: Next.js (App Router) + TypeScript + Tailwind, PostgreSQL/Neon via Drizzle.
 - Product model and full context: see [`/MD`](MD/README.md).
@@ -213,3 +213,16 @@ step by step in [TESTNET.md](TESTNET.md).
 - Personal data (names, emails, last names, photos) stays in Postgres, never
   on chain; guarantees always reference the immutable `user_id`, never the
   mutable alias.
+
+## Safexy Core — partner API (2026-12-19)
+
+- **`/api/v1`** — headless API with per-partner API keys and scopes (`users`,
+  `guarantees`, `webhooks`): managed users, guarantee lifecycle and the 11
+  on-chain movements with two-phase signing. Issue keys with `npm run core:key`.
+- **Signed webhooks** on every state transition (`t=<unix>,v1=<hmac>`), with a
+  retry queue (backoff 1m → 24h, 6 attempts) driven by `/api/cron/webhooks`.
+- **Docs**: `/docs` and `/safexy-core-openapi.json` (OpenAPI 3.1).
+- Env: `CORE_BOOTSTRAP_KEY` (operator bootstrap key, registered idempotently at
+  build time by `scripts/bootstrap-core-key.ts`).
+- **Mainnet contract** (2026-12-19): `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`
+  — see `MD/MAINNET_DEPLOY.md`.

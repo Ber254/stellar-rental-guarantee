@@ -49,8 +49,8 @@ Si una garantía sigue pendiente **más de un mes después del inicio del perío
 | --- | --- | --- |
 | Crear garantía | Sí | — |
 | Aceptar / denegar | — | Sí (motivo obligatorio al denegar) |
-| Solicitar devolución total o parcial | Sí | — |
-| Aprobar / rechazar devolución | — | Sí (motivo obligatorio al rechazar) |
+| Proponer devolución (total o parcial) | Sí | Sí (cualquiera de las dos propone) |
+| Aprobar, rechazar o contraofertar | Sí, si la propuesta es del otro | Sí, si la propuesta es del otro (motivo obligatorio al rechazar) |
 | Devolución unilateral a favor del garante | — | Sí |
 | Iniciar extensión | Sí | — |
 | Aceptar extensión | — | Sí |
@@ -71,6 +71,10 @@ monto reducido, sin cambiar el período.
 **Resuelto:** implementado como liberación parcial dentro del contrato
 (`contracts/safexy-guarantee`, desplegado en testnet como
 `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`). El contrato lleva
+
+> En **mainnet**: `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`
+> (desplegado 2026-12-19, `fee_bps = 50`; admin = wallet del proyecto hasta el
+> handover multisig del 23/12). Ver `MD/MAINNET_DEPLOY.md`.
 un saldo `locked` que se descuenta en cada `execute_settlement` o
 `return_to_guarantor`; la garantía sigue `Active` mientras `locked > 0` y pasa
 a `Closed` sólo cuando llega a 0. No hay ciclo cerrar-y-recrear ni

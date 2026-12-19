@@ -20,6 +20,12 @@ cambiar una decisión funcional, actualizarlos y anotarlo en `CHANGELOG.md`.
 | `ARCHITECTURE_CURRENT.md` | Análisis del sistema tal como está hoy y qué se reutiliza. |
 | `FUNDING.md` | Funding-readiness package: camino a Instaward/SCF, deck, roadmap y evidencia en testnet. |
 | `DECK.md` | Guión del pitch de 10 slides para el Instaward/SCF. |
+| `CLAVES.md` | Quién firma qué, respaldo de claves y procedimiento de mainnet. |
+| `MAINNET_DEPLOY.md` | Deploy a mainnet ejecutado (2026-12-19): contrato, txs y lecciones. |
+| `SAFEXY_CORE_EVIDENCE.md` | Evidencia del Entregable 1: 3 garantías completas por la API. |
+| `AUDIT_2026-12.md` | Auditoría de seguridad: hallazgos y remediación. |
+| `VERIFICATION.md` | 42 transacciones on-chain verificadas con links. |
+| `GUIA_BERNARDO.md` / `PROMPT_CLAUDE_BERNARDO.md` | Guía y prompt usados para el deploy. |
 | `GUIA_REVISORA.md` | Guía paso a paso en español para que una revisora pruebe la demo sin saber blockchain. |
 | `ENTREGA_STELLAR.md` | Cómo se entrega la evidencia del Instaward (formato oficial de BAF) y el registro de la entrega. |
 | `INSTAWARD2_APPLICATION_EN.md` | Respuestas campo por campo de la aplicación al cohort de diciembre 2026 (en inglés, como exige SDF). |

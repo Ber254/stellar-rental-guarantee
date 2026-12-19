@@ -31,6 +31,9 @@ When the chain is not configured the same domain change is applied with
 
 ## Data model
 
+16 tables (12 + `partners`, `api_keys`, `webhook_subscriptions`,
+`webhook_deliveries` since 2026-12-19 — see the note at the end of `MD/DATABASE.md`).
+
 `users`, `user_alias_history`, `properties`, `rental_contracts`,
 `guarantees`, `proposals`, `proposal_actions`, `agreements`, `extensions`,
 `blockchain_transactions`, `notifications` and `contract_counters` (for the
@@ -63,10 +66,18 @@ landlord **of that guarantee** (roles belong to the guarantee, not the account).
 - `PLATFORM_SECRET_KEY` only submits `execute_settlement`, whose outcome is
   already fixed by the accepted on-chain agreement, simulates reads and, when
   `STELLAR_SPONSOR_FEES=true`, pays fee bumps so users do not need XLM.
-- The contract admin (treasury and fee) is a different account: a 2-of-2
-  multisig on mainnet, never on the server. Every build checks it
+- The contract admin (treasury and fee) is a different account: the project wallet on mainnet
+  (2-of-2 multisig handover scheduled 2026-12-23), never on the server. Every build checks it
   (`scripts/check-key-separation.ts`); see `MD/CLAVES.md`.
 - `DEMO_SIGNER_SECRETS` is an explicit opt-in for throwaway testnet accounts
   used by `scripts/demo-flow.ts`; it is empty by default.
 
 Security review and remaining hardening plan: [`MD/AUDIT_2026-12.md`](MD/AUDIT_2026-12.md).
+
+## Partner API (Safexy Core, 2026-12-19)
+
+`/api/v1` — headless API authenticated by per-partner API keys with scopes
+(`users`, `guarantees`, `webhooks` read/write): managed users, the full
+guarantee lifecycle and the 11 on-chain movements in two-phase signing.
+Signed webhooks (`t=<unix>,v1=<hmac>`) fire on every state transition with a
+retry queue (`/api/cron/webhooks`). Docs: `/docs` + `/safexy-core-openapi.json`.

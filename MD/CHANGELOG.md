@@ -796,3 +796,38 @@ revisión → Golden Ticket).
 - **Ajuste técnico:** el RPC público de mainnet de SDF ya no existe
   ("Bring Your Own"): el deploy usa `https://mainnet.sorobanrpc.com` +
   `--network-passphrase` explícito.
+
+## 2026-12-19 (tarde) — Auditoría de documentación
+
+Auditoría completa de los ~35 documentos cruzados contra el código real
+(schema, servicios, contrato, endpoints), en dos pasadas (docs de producto y
+docs meta/registros). Resultado:
+
+- **Actualizados a la realidad:** `HANDOFF_DEVIN` (el banner "el sprint NO
+  arranca / no ejecutar" estaba falso desde el 18; tabla de estado, semanas,
+  conteos y doc map), `PLAN_ETAPA_2` (banner "pendiente de pago" superado),
+  `TESTNET.md` (premisa "The MVP never targets mainnet" + "24" → 42 tx),
+  `README.md` raíz (banner de lanzamiento en pasado, badges 102/40 tests,
+  sección nueva Safexy Core), `MD/README.md` (índice con los docs nuevos),
+  `ARCHITECTURE.md` y `ARCHITECTURE_CURRENT.md` (16 tablas, `/api/v1` y
+  webhooks, estado real del admin hasta el handover del 23/12),
+  `BUSINESS_RULES.md` (la matriz decía que solo el garante propone devoluciones
+  — el código permite que ambas partes propongan, contraoferten y respondan;
+  + contrato mainnet), `DATABASE.md` (16 tablas, enum `RELEASED` — decía
+  `CLOSED` —, migraciones 0007/0008), `BLOCKCHAIN.md` (sección mainnet, 40
+  tests), `DECK.md` (ejemplo de comisión corregido: 1000 → **5 USDC**, no
+  0,50 — error de aritmética que contradecía el resto; 40 tests; 42 tx),
+  `SMART_CONTRACT.md` (deploys), `GUIA_REVISORA.md` (nota de mainnet).
+- **Secciones obsoletas eliminadas:** `PRODUCT.md` ("Alcance del refactor" —
+  el refactor terminó hace semanas) y `USERS.md` (la tabla "Qué cambia respecto
+  del sistema actual" describía el sistema pre-refactor como si fuera el hoy).
+- **Notas fechadas sin tocar el registro histórico:** `FUNDING.md` (las
+  secciones "Paso a mainnet" y el borrador de aplicación quedaron superadas) y
+  `ENTREGA_STELLAR.md` (donde dice "vigente" es a la fecha de la entrega).
+- **Preservado sin tocar** por ser evidencia de los concursos: `VERIFICATION`,
+  `SAFEXY_CORE_EVIDENCE`, `AUDIT_2026-12`, `CHANGELOG`, `CLAVES`,
+  `MAINNET_DEPLOY`, `SOW_ETAPA_2`, `INSTAWARD2_APPLICATION_EN`, `COMPETENCIA`
+  y todo `MD/ship-it/` y `MD/screenshots/`.
+- **Higiene:** `avatar-Ber254.png` (suelto en la raíz) movido a `MD/ship-it/`.
+- **Dato verificado:** el contrato tiene **40 tests** de Rust (los documentos
+  decían 37 desde antes de las últimas adiciones de arbitraje y admin).

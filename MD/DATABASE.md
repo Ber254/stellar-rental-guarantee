@@ -5,7 +5,7 @@ SQL en `drizzle/`, aplicadas con `npm run db:migrate`.
 
 ## Modelo actual
 
-Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
+Doce tablas (dieciséis desde 2026-12-19, ver nota al final). Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 
 | Tabla | Rol |
 | --- | --- |
@@ -13,7 +13,7 @@ Doce tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 | `user_alias_history` | alias anterior en cada cambio (`src/lib/alias.ts`). |
 | `properties` | etiqueta y dirección del inmueble (opcional). |
 | `rental_contracts` | la garantía: referencia `SFX-AAAA-NNNNNN`, garante, locador, wallets, monto de garantía, alquiler, **honorario de gestión de la inmobiliaria** (informativo, fuera del escrow), fechas, estado, `invite_token` (legado, sin uso). |
-| `guarantees` | espejo off-chain del escrow: monto, `on_chain_id`, contrato Soroban, estado (`CREATED/LOCKED/CLOSED/CANCELLED`), `simulated`. |
+| `guarantees` | espejo off-chain del escrow: monto, `on_chain_id`, contrato Soroban, estado (`CREATED/LOCKED/RELEASED/CANCELLED`), `simulated`. |
 | `proposals` | propuestas de distribución (`to_guarantor`, `to_landlord`, ronda, estado, motivo). |
 | `proposal_actions` | auditoría: quién propuso, aceptó, rechazó o contraofertó. |
 | `agreements` | la distribución acordada y congelada, con la comisión aplicada. |
@@ -94,3 +94,10 @@ alguna `CHECK` constraint quedó sin validar.
   `float`.
 - Las migraciones se generan con `npm run db:generate` y se revisan a mano
   antes de aplicarse; no se edita el snapshot de Drizzle a mano.
+
+## Nota (2026-12-19)
+
+Las migraciones `0007_square_azazel` y `0008_slim_pride` agregaron cuatro tablas
+a las doce de arriba: `partners`, `api_keys` (API de partners con scopes) y
+`webhook_subscriptions`, `webhook_deliveries` (webhooks firmados con reintentos).
+Total actual: **16 tablas** (`src/lib/db/schema.ts`).

@@ -1,5 +1,8 @@
 # Escrow contract (`safexy-guarantee`)
 
+Deployments: testnet (sandbox) `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53` ·
+mainnet (2026-12-19) `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y` — `MD/MAINNET_DEPLOY.md`.
+
 Soroban contract that holds the guarantee in USDC and pays it out only against
 an agreed settlement. Source: `contracts/safexy-guarantee/src/lib.rs`.
 

@@ -16,7 +16,7 @@ el período termina la devuelve o la extiende.
 ## Qué NO es
 
 - No es una aplicación de blockchain: la tecnología no se muestra salvo que el
-  usuario la pida ("Ver detalle técnico").
+  usuario la pida ("Actividad en Stellar").
 - No es un exchange ni una app de trading.
 - No es un sistema de contratos jurídicos ni un árbitro: la plataforma no decide
   quién tiene razón; sólo ejecuta lo que ambas partes acordaron.
@@ -43,10 +43,3 @@ Entro → tengo mi saldo → veo mis garantías → creo una → la envío a un 
 → espero aceptación → la garantía queda activa → puedo devolver/extender
 → veo todo en el historial
 ```
-
-## Alcance del refactor
-
-Se conserva la infraestructura real que ya funciona (Stellar testnet, escrow
-Soroban, USDC, Freighter, autenticación, base Neon). Cambia el modelo de
-producto (alias, roles por garantía, estados humanos) y toda la superficie de
-UX. No se reemplazan integraciones reales por mocks.

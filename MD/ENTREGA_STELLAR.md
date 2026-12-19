@@ -1,5 +1,10 @@
 # ENTREGA — Evidencias del Instaward (formato oficial de BAF)
 
+> **Nota (2026-12-19):** registro congelado de la entrega del Instaward 1
+> (2026-12-04). Donde dice "contrato vigente" se refiere al contrato de testnet de
+> esa fecha; desde el 2026-12-19 hay además un contrato en mainnet
+> (`MD/MAINNET_DEPLOY.md`).
+
 Fuente oficial: **"Manual para subir evidencias — Instawards · Guía para equipos"**
 de BAF. Este documento resume cómo lo aplicamos a Safexy y dónde están los
 archivos.

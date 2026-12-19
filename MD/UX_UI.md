@@ -10,7 +10,7 @@
 - Estados en lenguaje humano (ver `STATUSES.md`), nunca enums ni jerga on-chain.
 - **Mobile first**.
 - Nada de vocabulario blockchain en la superficie: no "escrow", no "XDR", no
-  "wasm", no "ledger". Eso vive en "Detalle técnico".
+  "wasm", no "ledger". Eso vive en "Actividad en Stellar".
 
 ## Home (no autenticado)
 

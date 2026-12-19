@@ -76,5 +76,5 @@ garante sin aprobación adicional.
 ## 9. Historial
 
 Cada usuario ve el historial completo de sus garantías (dadas y recibidas) con
-todos los eventos y montos, y puede abrir el detalle técnico de cada operación
+todos los eventos y montos, y puede abrir el la actividad en Stellar de cada operación
 on-chain si quiere.

@@ -40,7 +40,7 @@ src/lib/
   money.ts                    decimal ↔ stroops (7 decimales, bigint)
   rate-limit.ts               límite por IP y scope
   env.ts                      configuración y detección de modo demo
-  db/                         esquema Drizzle (12 tablas) y conexión (pool-config)
+  db/                         esquema Drizzle (16 tablas) y conexión (pool-config)
   i18n/                       diccionarios es/en, cookies de idioma y tema
   services/
     contracts.ts              negocio: alta, aceptación, rechazo, detalle,
@@ -100,8 +100,8 @@ scripts/                      migraciones, control de claves del build,
   está apagado en producción: las cuentas demo tienen XLM). Reintenta
   `TRY_AGAIN_LATER` y espera la confirmación.
 - **Claves**: la clave del servidor sólo paga fees, envía pagos ya acordados y
-  hace lecturas. La admin del contrato es otra cuenta (multisig 2-de-2 en
-  mainnet); cada build lo verifica. Ver `CLAVES.md`.
+  hace lecturas. La admin del contrato es otra cuenta (wallet del proyecto en mainnet,
+  multisig 2-de-2 desde el 23/12); ver `MAINNET_DEPLOY.md`. cada build lo verifica. Ver `CLAVES.md`.
 - **Modo demo**: si falta configuración de cadena, el flujo completo corre
   off-chain y las operaciones se marcan `simulated`.
 
@@ -159,3 +159,11 @@ Deudas conocidas y plan de remediación: ver `AUDIT_2026-12.md`.
 Las integraciones reales de Stellar/Soroban/USDC y la validación de seguridad
 del XDR. Si un flujo nuevo excede lo que el contrato permite, se documenta el
 límite y se decide explícitamente (ver `BLOCKCHAIN.md`).
+
+## Ampliación (2026-12-19): Safexy Core y mainnet
+
+- API de partners `/api/v1` (API keys con scopes), webhooks firmados con cola
+  de reintentos, `/docs` + OpenAPI (`src/app/api/v1/*`, `src/lib/services/webhooks.ts`).
+- `src/proxy.ts`: guarda central de rutas privadas (Next.js 16).
+- Contrato desplegado en **mainnet** (`CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`):
+  `MD/MAINNET_DEPLOY.md`.

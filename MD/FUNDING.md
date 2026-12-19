@@ -1,5 +1,11 @@
 # FUNDING — Camino a un Instaward y al SCF
 
+> **Nota (2026-12-19):** paquete histórico (oct-nov 2026). Dos secciones quedaron
+> superadas: "Paso a mainnet" (el deploy se hizo el 2026-12-19: `MD/MAINNET_DEPLOY.md`)
+> y el borrador de aplicación a Instaward (aplicado el 2026-12-04; Instaward 2
+> aprobado y pagado el 2026-12-18). No usar los comandos de esta sección: el
+> runbook vigente es `MD/MAINNET_DEPLOY.md`.
+
 Funding-readiness package de SAFEXY. Es el documento que pide el track **Scale**
 del Argentina Builder Challenge y la base del borrador de aplicación a Instaward
 y al Stellar Community Fund (SCF).

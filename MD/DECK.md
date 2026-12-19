@@ -1,5 +1,9 @@
 # DECK — SAFEXY (camino a un Instaward)
 
+> **Nota (2026-12-19):** el pedido de este deck ya se concretó (Instaward 2
+> aprobado y pagado el 2026-12-18; contrato en mainnet el 2026-12-19). El deck
+> queda como plantilla: refrescar números antes de cada uso.
+
 Guion slide por slide, listo para pasar a Google Slides / PowerPoint. Cada
 sección trae el texto que va en la slide y, en cursiva, la nota para quien
 presenta. Regla: una idea por slide, números grandes, cero jerga de blockchain
@@ -49,7 +53,7 @@ transacción real en stellar.expert.*
 - **USDC** vía Stellar Asset Contract: el depósito no se licúa.
 - **Freighter**: el usuario firma; la plataforma nunca guarda claves.
 
-*Mencionar: 37 tests del contrato, flujo verificado en testnet con tx reales.*
+*Mencionar: 40 tests del contrato, flujo verificado en testnet con tx reales.*
 
 ## Slide 6 — Cómo funciona el negocio
 
@@ -57,13 +61,13 @@ transacción real en stellar.expert.*
 - Configurable por el admin (tope 5 %) sin redesplegar.
 - Costo marginal por garantía casi nulo.
 
-*Ejemplo concreto: devolución de 1000 USDC → 0,50 USDC de comisión.*
+*Ejemplo concreto: devolución de 1000 USDC → 5 USDC (el garante recibe 995) de comisión.*
 
 ## Slide 7 — Tracción y validación
 
 **Estado real, sin maquillar.**
 
-- Producto funcional de punta a punta, verificado en testnet (7 transacciones reales).
+- Producto funcional de punta a punta, verificado en testnet (42 transacciones reales).
 - 2º puesto en el track Scale del Argentina Builder Challenge.
 - *Gap honesto:* todavía sin usuarios reales ni volumen. Es exactamente lo que
   el Instaward viene a financiar.

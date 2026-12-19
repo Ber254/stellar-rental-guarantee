@@ -1,5 +1,8 @@
 # Safexy — Guía para la revisora
 
+> **Nota (2026-12-19):** este recorrido es el sandbox de testnet. El producto también
+> está en **mainnet**: `MD/MAINNET_DEPLOY.md`.
+
 Esta guía sirve para probar Safexy con tus propias manos, desde el navegador,
 sin instalar nada y sin conocimientos técnicos. Lleva unos 10 minutos.
 

@@ -1,6 +1,8 @@
 # Stellar testnet setup
 
-Everything below runs on **testnet**. The MVP never targets mainnet.
+Everything below runs on **testnet**. The MVP ran here on testnet; since 2026-12-19 the escrow contract is also
+deployed on **mainnet** (`CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`,
+see `MD/MAINNET_DEPLOY.md`). This runbook remains the testnet (sandbox) guide.
 
 Requires [`stellar` CLI](https://developers.stellar.org/docs/tools/cli) 22+ and
 the `wasm32v1-none` Rust target.
@@ -109,7 +111,7 @@ npm run dev
 npx tsx scripts/unilateral-and-extensions-flow.ts
 ```
 
-For the consolidated verification report (all 24 transaction hashes, `stellar.expert`
+For the consolidated verification report (all 42 transaction hashes, `stellar.expert`
 links, and the UI reviewer walkthrough for `https://rental-guarantee-stellar.vercel.app`),
 see [`MD/VERIFICATION.md`](MD/VERIFICATION.md).
 

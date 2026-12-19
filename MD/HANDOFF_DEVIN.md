@@ -3,7 +3,7 @@
 Contexto completo del proyecto para un agente nuevo. **Leer primero
 `MD/README.md`** (índice de la documentación) y `AGENTS.md` (reglas de Next.js).
 
-Actualizado: **2026-12-06**.
+Actualizado: **2026-12-19**.
 
 ---
 
@@ -31,25 +31,23 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en testnet, 37 tests de Rust + 77 de la app (52 unitarios y 25 de integración), 42 transacciones on-chain con link público |
+| **Producto** | Completo y verificado: app en producción, contrato en **mainnet** (desde 2026-12-19) y en testnet (sandbox), 40 tests de Rust + 102 de la app (19 archivos), 42 transacciones on-chain con link público. API de partners `/api/v1` + webhooks firmados + `/docs` |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
-| **Instaward 2** | **Aplicado** (2026-12-06) al cohort de diciembre. Esperando revisión de BAF → Daniela → decisión de SDF. Monto: **5.000 USD pagos en XLM**. ⚠️ **El sprint NO arranca hasta que el pago esté acreditado** — igual que en el Instaward 1, donde el 30-day window corrió desde el depósito, no desde la fecha sugerida |
+| **Instaward 2** | **Pagado** (2026-12-18: 43.079,46 XLM, tx `66dc1a9f…`). Sprint corriendo **18/12 → 17/01**. Entregables **1 (Safexy Core) y 3 (review + mainnet) CERRADOS**; falta solo el **2 (piloto con una institución)** |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
 | **Auditoría** | 15 hallazgos, **15 resueltos** (ver `MD/AUDIT_2026-12.md`); decisión de claves en `MD/CLAVES.md` |
 
-## 3. Qué se hará cuando arranque el sprint (30 días)
+## 3. Estado del sprint (30 dias: 18/12 -> 17/01)
 
-> ⚠️ **Esto todavía no se ejecuta.** El Instaward 2 está aplicado pero **sin
-> aprobar y sin pagar**, y hasta que el depósito no acredite no se trabaja en
-> estos entregables. Igual que en el Instaward 1: el pago primero, el sprint
-> después. Los 30 días corren desde la acreditación.
+> El pago acreditó el 2026-12-18 y el sprint **está corriendo**. Estado por semana
+> abajo: lo único sin cerrar es el piloto (semana 3).
 
 | Semana | Entregable | Responsable |
 | --- | --- | --- |
-| 1 | **Safexy Core**: exponer la máquina de estados como API — crear garantía, depositar, devolver, extender — con API keys por socio | técnico |
-| 2 | Webhooks firmados con reintentos, sandbox público y documentación con ejemplos request/response | técnico |
-| 3 | **Piloto**: una institución ejecuta 5 a 10 garantías reales por la API, dentro de su flujo, incluyendo su honorario de gestión | comercial |
-| 4 | Revisión de seguridad publicada (cada hallazgo con su commit) + deploy del contrato a **mainnet sin fondos reales** | técnico |
+| 1 | **Safexy Core**: exponer la máquina de estados como API — crear garantía, depositar, devolver, extender — con API keys por socio | técnico | ✅ **Hecho** (2026-12-19) — `MD/SAFEXY_CORE_EVIDENCE.md` |
+| 2 | Webhooks firmados con reintentos, sandbox público y documentación con ejemplos request/response | técnico | ✅ **Hecho** (2026-12-19) — `/docs`, OpenAPI, cola de entregas |
+| 3 | **Piloto**: una institución ejecuta 5 a 10 garantías reales por la API, dentro de su flujo, incluyendo su honorario de gestión | comercial | ⏳ **Único pendiente** |
+| 4 | Revisión de seguridad publicada (cada hallazgo con su commit) + deploy del contrato a **mainnet sin fondos reales** | técnico | ✅ **Hecho** (2026-12-19) — `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y` |
 
 ## 4. Cómo está el código
 
@@ -88,7 +86,7 @@ vercel --prod --yes             # deploy (a veces tira "Not authorized": reinten
 ```
 
 **Base local de tests:** Postgres 18 en el puerto 5433, cluster temporal. Si no
-está levantada, los 14 tests de integración se saltan solos. Para correrlos:
+está levantada, los tests de integración se saltan solos. Para correrlos:
 
 ```bash
 PG="/c/Program Files/PostgreSQL/18/bin"
@@ -123,7 +121,7 @@ De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
    persona, no un agente): pasos en `MD/CLAVES.md`, sección 3.
 2. Rate limiter con almacenamiento externo si crece el tráfico (ya limpia las
    claves viejas; falta compartirlo entre instancias).
-3. Eliminar las cuentas demo antes de manejar dinero real.
+3. ~~Eliminar las cuentas demo antes de manejar dinero real~~ — **hecho** (2026-12-17): `npm run db:purge-demo`, avisa en el build si siguen existiendo.
 
 Otros pendientes encontrados al revisar la documentación (2026-12-06):
 
@@ -163,12 +161,19 @@ Otros pendientes encontrados al revisar la documentación (2026-12-06):
 | Evidencia on-chain | `MD/VERIFICATION.md` |
 | Plan y SOW de la etapa 2 | `MD/PLAN_ETAPA_2.md`, `MD/SOW_ETAPA_2.md` |
 | Aplicación al Instaward 2 | `MD/INSTAWARD2_APPLICATION_EN.md` |
+| Deploy a mainnet (hecho, con links) | `MD/MAINNET_DEPLOY.md` |
+| Evidencia de Safexy Core (Entregable 1) | `MD/SAFEXY_CORE_EVIDENCE.md` |
+| Runbook de claves y mainnet | `MD/CLAVES.md`, `MD/GUIA_BERNARDO.md` |
 
 ## 9. Infraestructura y credenciales
 
 - **Repo:** `https://github.com/Ber254/stellar-rental-guarantee`, rama `main`.
 - **App:** `https://rental-guarantee-stellar.vercel.app` (Vercel).
-- **Contrato testnet (vigente, `fee_bps = 50`):**
+- **Contrato mainnet (desde 2026-12-19, `fee_bps = 50`):**
+  `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y` — admin y
+  treasury = wallet del proyecto `GD6QUTSGLVKHUKP6UIS6ZCGU2OSLOKB6IPKR5TZWK2OLBNDH4CPU4WEU`;
+  pasa a multisig 2-de-2 el 23/12. Detalle: `MD/MAINNET_DEPLOY.md`.
+- **Contrato testnet (sandbox, `fee_bps = 50`):**
   `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
 - **Contrato anterior (histórico, `fee_bps = 5`):**
   `CCAT2N5JSRUO2UJDB7RFSUG2FWUO2X77VJBSVLVTZI2VDZOSOYSH76LV`

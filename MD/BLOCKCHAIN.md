@@ -1,12 +1,22 @@
 # BLOCKCHAIN — Stellar, Soroban y USDC
 
+## Estado (2026-12-19) — también en MAINNET
+
+- Contrato mainnet: `CARWRU344CX4QVLWH4JGJH4CTYCG2EOPFHMR3F525IBO3XWFQINXA67Y`
+  (`fee_bps = 50`; admin y treasury = wallet del proyecto `GD6Q…U4WEU`, con
+  handover a multisig 2-de-2 el 23/12). Tx de deploy:
+  `be521d4c2b767ec5c41a187d7c8f4c35454ee15acb9df0be67b666e2a1464e9c` (WASM) y
+  `c1e6b9071342bd69d6a26c8b4663c25baae040723908f592c6618bb505cdf31c` (instancia).
+- El contrato de testnet de abajo sigue siendo el **sandbox** del producto.
+- Detalle completo: `MD/MAINNET_DEPLOY.md`.
+
 ## Estado actual
 
 - Red **Stellar testnet**; RPC `https://soroban-testnet.stellar.org`,
   Horizon `https://horizon-testnet.stellar.org`.
 - Contrato SAFEXY v2 desplegado (activo, comisión 0,5 %):
   `CCR3OY2DAFWFQAWHOI3XCSDRYFENUQKR5RXSLI7FB5JOEWU7S5CPJZ53`
-  (fuente en `contracts/safexy-guarantee/`, 37 tests Rust).
+  (fuente en `contracts/safexy-guarantee/`, 40 tests Rust).
 - Tesorería de comisiones (testnet):
   `GCBM7PFRWJ2OKMPI26FK22ZKBNLR4UUSR76NY52FU2JWOAEV4LNKUZUB`; admin:
   `GDN67WXNNV6RJIYLBLP5FMP2QOYYID45LSC4ZADQM3ZMTRQ2Y57LUL7J`; `fee_bps = 50`.

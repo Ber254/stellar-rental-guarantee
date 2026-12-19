@@ -53,12 +53,3 @@ Cerrar sesión invalida todos los tokens anteriores del usuario
 (`users.session_version`).
 La wallet se vincula al perfil; las firmas de operaciones con fondos se hacen en
 Freighter, la plataforma nunca guarda claves privadas de usuarios.
-
-## Qué cambia respecto del sistema actual
-
-| Hoy | SAFEXY |
-| --- | --- |
-| `users` sin alias | `users.alias` único + historial de alias |
-| Contraparte por email/token de invitación | Contraparte por alias |
-| Rol fijo: tenant = quien crea | Rol por garantía: garante / locador |
-| Sin foto ni apellido | Nombre, apellido, foto opcional |

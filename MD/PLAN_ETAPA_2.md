@@ -1,9 +1,10 @@
 # PLAN — Safexy etapa 2: de producto a infraestructura
 
-> **Estado: propuesta, no ejecutar todavía.** El Instaward 2 está aplicado y
-> pendiente de aprobación y pago. Hasta que el depósito no acredite, este plan
-> **no se ejecuta**: son los entregables que se comprometen a cambio del
-> financiamiento, no trabajo a hacer gratis.
+> **Estado (2026-12-19): superado.** El Instaward 2 se aprobó y pagó (2026-12-18)
+> y el sprint está corriendo; los entregables 1 (Safexy Core) y 3 (review + mainnet)
+> ya están hechos (`MD/SAFEXY_CORE_EVIDENCE.md`, `MD/MAINNET_DEPLOY.md`). Este
+> documento queda como **registro de la propuesta** enviada al checkpoint de BAF
+> del 1 de diciembre de 2026. El estado actual vive en `MD/HANDOFF_DEVIN.md`.
 
 Documento de trabajo para la reunión con el equipo de BAF / Daniela Henao
 (1 de diciembre de 2026) y para enviar después como cierre del checkpoint.
