@@ -1,6 +1,6 @@
 # Safexy Core — evidencia del Entregable 1
 
-Corrida: 2026-12-19T09:59:47.162Z · API: http://localhost:3000
+Corrida: 2026-12-19T10:11:42.518Z · API: https://rental-guarantee-stellar.vercel.app
 
 Tres garantías completas —creadas, fondeadas y liquidadas— **a través de la API**
 (`/api/v1`, autenticada por API key de partner) sobre Stellar testnet. Cubren los
@@ -8,33 +8,33 @@ cuatro movimientos del SOW: create, deposit, return, extend.
 
 ## Garantía 1 — liquidación acordada (propose → accept → execute)
 
-- Referencia: **SFX-2026-000543**
-- `create` → [`03b044e83e7425f75ac189cbbde5c95af4a61a7002d519676f79baca110aa3b2`](https://stellar.expert/explorer/testnet/tx/03b044e83e7425f75ac189cbbde5c95af4a61a7002d519676f79baca110aa3b2)
-- `fund` → [`3bf17677a258ec0468e7c1f65c3b313e0a4f0cd093bafed158fb085bb10f3387`](https://stellar.expert/explorer/testnet/tx/3bf17677a258ec0468e7c1f65c3b313e0a4f0cd093bafed158fb085bb10f3387)
-- `propose` → [`8e973a960ef4b6e8e5d7256347740a83c4475e2124d716b235f6f45c2aef8f23`](https://stellar.expert/explorer/testnet/tx/8e973a960ef4b6e8e5d7256347740a83c4475e2124d716b235f6f45c2aef8f23)
-- `accept` → [`6f18a04ce79ca9d034b35c14c8bff9c93d5cc442125a227bdc0a56389dbdce8f`](https://stellar.expert/explorer/testnet/tx/6f18a04ce79ca9d034b35c14c8bff9c93d5cc442125a227bdc0a56389dbdce8f)
-- `execute` → [`77ff31778e14426ee5fef8ed6cf7fac6d6ea2f891fed15997be483d33cb5c610`](https://stellar.expert/explorer/testnet/tx/77ff31778e14426ee5fef8ed6cf7fac6d6ea2f891fed15997be483d33cb5c610)
+- Referencia: **SFX-2026-000207**
+- `create` → [`180a8922382fbaccd93f95798e607ba9a202d78693c664dc6d03a10747c99b05`](https://stellar.expert/explorer/testnet/tx/180a8922382fbaccd93f95798e607ba9a202d78693c664dc6d03a10747c99b05)
+- `fund` → [`0a18c537723845965c05015e671d3775d4359ad9eb851079f7791985dfd98cef`](https://stellar.expert/explorer/testnet/tx/0a18c537723845965c05015e671d3775d4359ad9eb851079f7791985dfd98cef)
+- `propose` → [`47d9c59dd035eb6895cca8db9986f91acac544d2bd81a3b5616a4cebfd9ae552`](https://stellar.expert/explorer/testnet/tx/47d9c59dd035eb6895cca8db9986f91acac544d2bd81a3b5616a4cebfd9ae552)
+- `accept` → [`1abbf8573d3de03e16980b9d4bc96826761afa00375fe9f1c6fea3f266ab11fe`](https://stellar.expert/explorer/testnet/tx/1abbf8573d3de03e16980b9d4bc96826761afa00375fe9f1c6fea3f266ab11fe)
+- `execute` → [`cd8c04fb1e58fe5ad64ee8bf62dd4f920dc7e889ccf9850c4ba221cf6c484c48`](https://stellar.expert/explorer/testnet/tx/cd8c04fb1e58fe5ad64ee8bf62dd4f920dc7e889ccf9850c4ba221cf6c484c48)
 
 ## Garantía 2 — devolución unilateral parcial + liquidación
 
-- Referencia: **SFX-2026-000544**
-- `create` → [`9000522905930aa7ec2a4a1a401064fdf2c4c1a433bb42965f85d1acf18a9a7f`](https://stellar.expert/explorer/testnet/tx/9000522905930aa7ec2a4a1a401064fdf2c4c1a433bb42965f85d1acf18a9a7f)
-- `fund` → [`47dd4d89b58bed5ba920171393bdfa4f0fd9246ed4ebc13ab07adf5ce3a909aa`](https://stellar.expert/explorer/testnet/tx/47dd4d89b58bed5ba920171393bdfa4f0fd9246ed4ebc13ab07adf5ce3a909aa)
-- `return-unilateral` → [`c5097d13fa8269cd7decaa2346ae277d058e37028953a4f4df1f5609c0854f74`](https://stellar.expert/explorer/testnet/tx/c5097d13fa8269cd7decaa2346ae277d058e37028953a4f4df1f5609c0854f74)
-- `propose` → [`193294a8e0f9b008274934a6759490e7c846b552ace87e018247402ab495aff7`](https://stellar.expert/explorer/testnet/tx/193294a8e0f9b008274934a6759490e7c846b552ace87e018247402ab495aff7)
-- `accept` → [`d9064e7d3105a076d858ebc4792e650ad0c5c4652311e769bb7ba9919f7bfe5f`](https://stellar.expert/explorer/testnet/tx/d9064e7d3105a076d858ebc4792e650ad0c5c4652311e769bb7ba9919f7bfe5f)
-- `execute` → [`450fce6859e4c64f1110ce3d9d17da6953df5e1d69fc492b7cf8a0c247327908`](https://stellar.expert/explorer/testnet/tx/450fce6859e4c64f1110ce3d9d17da6953df5e1d69fc492b7cf8a0c247327908)
+- Referencia: **SFX-2026-000208**
+- `create` → [`86c50f394a823ac3b12363483802360e2ba513eb6b5d07c8e4b9494a31326aa2`](https://stellar.expert/explorer/testnet/tx/86c50f394a823ac3b12363483802360e2ba513eb6b5d07c8e4b9494a31326aa2)
+- `fund` → [`e2f5d7ed029c5266e914eeaaacaa03ff138c9fab212e6ba5854221075db411ef`](https://stellar.expert/explorer/testnet/tx/e2f5d7ed029c5266e914eeaaacaa03ff138c9fab212e6ba5854221075db411ef)
+- `return-unilateral` → [`9fab78cd0546f56db6d4cbef504d4cef0d5e5d2eb760a03a33203af93ea4aff3`](https://stellar.expert/explorer/testnet/tx/9fab78cd0546f56db6d4cbef504d4cef0d5e5d2eb760a03a33203af93ea4aff3)
+- `propose` → [`f515f4725a95d5097820c8c04af6843dd72413cadbf6990e0586447cad579cc5`](https://stellar.expert/explorer/testnet/tx/f515f4725a95d5097820c8c04af6843dd72413cadbf6990e0586447cad579cc5)
+- `accept` → [`1f8ae7a188483110d6478545b0361ef30e437e2a268dd7b4e108c062f3831449`](https://stellar.expert/explorer/testnet/tx/1f8ae7a188483110d6478545b0361ef30e437e2a268dd7b4e108c062f3831449)
+- `execute` → [`7f570f19f1657f9273b6bb121ce9854fdd3e0dc1dd1f126d0c36fa01c721a564`](https://stellar.expert/explorer/testnet/tx/7f570f19f1657f9273b6bb121ce9854fdd3e0dc1dd1f126d0c36fa01c721a564)
 
 ## Garantía 3 — extensión de monto y plazo + liquidación
 
-- Referencia: **SFX-2026-000545**
-- `create` → [`393c81c8d459b6bc490949e8673f8b9e53816f49aa808042a427c30c135c455d`](https://stellar.expert/explorer/testnet/tx/393c81c8d459b6bc490949e8673f8b9e53816f49aa808042a427c30c135c455d)
-- `fund` → [`e2cc15989172ba52af439d980dccfde74efeb0231ba06365eadde7d817f6a9e0`](https://stellar.expert/explorer/testnet/tx/e2cc15989172ba52af439d980dccfde74efeb0231ba06365eadde7d817f6a9e0)
-- `extend-propose` → [`9b5d3f9dbce42b04801d70f132e79f590ab332bdfd2b0d2fcad47cd493b43b73`](https://stellar.expert/explorer/testnet/tx/9b5d3f9dbce42b04801d70f132e79f590ab332bdfd2b0d2fcad47cd493b43b73)
-- `extend-accept` → [`423b2d0c97f4d5036c0034e3061feae1631791ba7dc69cdb11dc0285e93c5141`](https://stellar.expert/explorer/testnet/tx/423b2d0c97f4d5036c0034e3061feae1631791ba7dc69cdb11dc0285e93c5141)
-- `propose` → [`160d06a250628a73c0db4efbc06e9c5b3f2f4461842f41c16a7aeb872dbd1a17`](https://stellar.expert/explorer/testnet/tx/160d06a250628a73c0db4efbc06e9c5b3f2f4461842f41c16a7aeb872dbd1a17)
-- `accept` → [`2d0d0333ddfea9e4092fb0fd352e55d93f4f43f8a9bf0f3a9d37f1cc5e5433d4`](https://stellar.expert/explorer/testnet/tx/2d0d0333ddfea9e4092fb0fd352e55d93f4f43f8a9bf0f3a9d37f1cc5e5433d4)
-- `execute` → [`6555f42b4720e8f32babdcd603f9a240de45783657b7463e0cb1f29251f74139`](https://stellar.expert/explorer/testnet/tx/6555f42b4720e8f32babdcd603f9a240de45783657b7463e0cb1f29251f74139)
+- Referencia: **SFX-2026-000209**
+- `create` → [`920f7dc41fb37e045d43e3707be58d185eb6ac8c18bee0d53aadb53185279ba9`](https://stellar.expert/explorer/testnet/tx/920f7dc41fb37e045d43e3707be58d185eb6ac8c18bee0d53aadb53185279ba9)
+- `fund` → [`a664bd5a449560c6adee9db826f5379f269aaa556155bb67bab691b39ef67a08`](https://stellar.expert/explorer/testnet/tx/a664bd5a449560c6adee9db826f5379f269aaa556155bb67bab691b39ef67a08)
+- `extend-propose` → [`1d61237e94f065e83c77dca7cd53a8c9bed1f7398e7ac059043d1e86f3ad217b`](https://stellar.expert/explorer/testnet/tx/1d61237e94f065e83c77dca7cd53a8c9bed1f7398e7ac059043d1e86f3ad217b)
+- `extend-accept` → [`b428503c075a8583f3c476370ab3573f4879f71f053ad04a2ff95ffeccd73cad`](https://stellar.expert/explorer/testnet/tx/b428503c075a8583f3c476370ab3573f4879f71f053ad04a2ff95ffeccd73cad)
+- `propose` → [`bf455d1fbca919587308303d71540108e905ac682c4df36507c4f2d4b1e87432`](https://stellar.expert/explorer/testnet/tx/bf455d1fbca919587308303d71540108e905ac682c4df36507c4f2d4b1e87432)
+- `accept` → [`56d5c7e99abd05b2e4ac2652bcbcd5d4c3f9240046b399e338c4ce6408aea73e`](https://stellar.expert/explorer/testnet/tx/56d5c7e99abd05b2e4ac2652bcbcd5d4c3f9240046b399e338c4ce6408aea73e)
+- `execute` → [`0b361e25122d87071b5b22e1d323428f910e9996896a0690fa72e38b214c721a`](https://stellar.expert/explorer/testnet/tx/0b361e25122d87071b5b22e1d323428f910e9996896a0690fa72e38b214c721a)
 
 Cada hash está firmado por la wallet del usuario a través de la API y verificable
 en el explorador. Las garantías viven en el contrato de escrow

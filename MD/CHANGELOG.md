@@ -760,6 +760,15 @@ El Entregable 1 del SOW queda **construido y probado**:
   (`successful: true`).
 - 102 tests en verde (19 archivos), incluido el ciclo de vida completo vía
   HTTP con scopes, webhooks y firma de dos fases.
+- **La evidencia se corrió contra el sandbox público**
+  (`https://rental-guarantee-stellar.vercel.app`), no en local: 3 garantías ×
+  6 movimientos = 18 transacciones reales firmadas a través de la API.
+  Documentación pública en `/docs` y OpenAPI en `/safexy-core-openapi.json`.
+- **Bootstrap de clave del operador** (`scripts/bootstrap-core-key.ts`): como
+  el `DATABASE_URL` de producción es *sensitive* en Vercel y no se puede
+  extraer, el build registra una clave del operador provista por variable de
+  entorno (`CORE_BOOTSTRAP_KEY`, solo el hash queda en la base). Idempotente,
+  nunca sobreescribe, y sin la variable no hace nada.
 
 Quedan del sprint: el **piloto con una institución** (Entregable 2) y el
 **deploy a mainnet** (Entregable 3, guía lista para Bernardo + la multisig
