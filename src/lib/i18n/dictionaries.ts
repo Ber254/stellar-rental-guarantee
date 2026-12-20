@@ -329,6 +329,18 @@ export const es = {
     title: "Preguntas frecuentes",
     items: [
       {
+        q: "¿Qué es Safexy?",
+        a: "Safexy es una garantía de alquiler digital: en vez de entregar un depósito en efectivo o un seguro, bloqueás el dinero en una cuenta digital protegida y solo se libera cuando garante y locador acuerdan cómo repartirlo. El nombre juega con \"safe\" (seguro): tu depósito queda seguro hasta que se aclara todo.",
+      },
+      {
+        q: "¿Qué es USDC?",
+        a: "USDC es un dólar digital emitido por Circle: está respaldado 1 a 1 con dólares y su valor ronda siempre 1 USDC = 1 USD. En Safexy los montos se expresan en USDC; se depositan y se retiran como dólares o pesos según la cotización del momento.",
+      },
+      {
+        q: "¿Cómo se calcula el monto en USDC?",
+        a: "1 USDC equivale a 1 dólar: si el depósito pedido es de 400 USD, se bloquean 400 USDC. La conversión a pesos se hace al depositar o retirar, según la cotización de ese día.",
+      },
+      {
         q: "¿Cómo creo una garantía?",
         a: "Desde \"Nueva garantía\" ingresás el alias del locador, verificás su identidad, definís el monto y el período, revisás y enviás.",
       },
@@ -721,6 +733,18 @@ export const en: Dictionary = {
   faq: {
     title: "Frequently asked questions",
     items: [
+      {
+        q: "What is Safexy?",
+        a: "Safexy is a digital rental guarantee: instead of handing over a cash deposit or an insurance policy, you lock the money in a protected digital account and it is only released when guarantor and landlord agree on how to split it. The name plays on \"safe\": your deposit stays safe until everything is settled.",
+      },
+      {
+        q: "What is USDC?",
+        a: "USDC is a digital dollar issued by Circle: it is backed 1:1 with US dollars and its value is always around 1 USDC = 1 USD. In Safexy, amounts are expressed in USDC; you deposit and withdraw in dollars or local currency at the exchange rate of the moment.",
+      },
+      {
+        q: "How is the USDC amount calculated?",
+        a: "1 USDC equals 1 US dollar: if the requested deposit is 400 USD, 400 USDC are locked. Conversion to local currency happens when depositing or withdrawing, at that day's rate.",
+      },
       {
         q: "How do I create a guarantee?",
         a: "From \"New guarantee\", enter the landlord's alias, verify their identity, set the amount and period, review and send.",

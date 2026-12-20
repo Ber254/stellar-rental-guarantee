@@ -4,6 +4,25 @@ Texto de referencia en lenguaje de usuario. La página "Preguntas frecuentes"
 de la app se arma desde `src/lib/i18n/dictionaries.ts` (`faq.items`, en español
 e inglés): si cambia una respuesta, actualizar los dos lugares.
 
+### ¿Qué es Safexy?  *(agregado por feedback de usuaria, issue #7)*
+
+Safexy es una garantía de alquiler digital: en vez de entregar un depósito en
+efectivo o un seguro, bloqueás el dinero en una cuenta digital protegida y solo
+se libera cuando garante y locador acuerdan cómo repartirlo. El nombre juega con
+"safe" (seguro): tu depósito queda seguro hasta que se aclara todo.
+
+### ¿Qué es USDC?
+
+USDC es un dólar digital emitido por Circle: está respaldado 1 a 1 con dólares y
+su valor ronda siempre 1 USDC = 1 USD. En Safexy los montos se expresan en USDC;
+se depositan y se retiran como dólares o pesos según la cotización del momento.
+
+### ¿Cómo se calcula el monto en USDC?
+
+1 USDC equivale a 1 dólar: si el depósito pedido es de 400 USD, se bloquean 400
+USDC. La conversión a pesos se hace al depositar o retirar, según la cotización
+de ese día.
+
 ### ¿Qué es una garantía en SAFEXY?
 
 Es dinero que ponés a favor de otra persona como respaldo de un alquiler. Queda
