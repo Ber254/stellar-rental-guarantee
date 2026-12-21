@@ -73,9 +73,9 @@ export const es = {
     themeRetro: "Retro",
   },
   home: {
-    title: "Tu garantía de alquiler, simple y protegida",
+    title: "Tu depósito de alquiler, protegido para los dos",
     intro:
-      "El dinero queda bloqueado en USDC sobre Stellar y se libera únicamente cuando garante y locador acuerdan cómo repartirlo. Safexy no custodia nada, no decide nada y nunca juzga quién tiene razón.",
+      "Cuando alquilás, el locador se queda con un depósito en efectivo que a veces no vuelve. Con Safexy ese dinero queda bloqueado en una cuenta digital y solo se libera cuando garante y locador se ponen de acuerdo en cómo repartirlo. Nadie se queda con tu plata, nadie decide por vos: sin intermediarios ni letra chica.",
     cta: "Ingresar",
     howItWorks: "¿Cómo funciona?",
     steps: [
@@ -479,9 +479,9 @@ export const en: Dictionary = {
     themeRetro: "Retro",
   },
   home: {
-    title: "Your rental guarantee, simple and protected",
+    title: "Your rental deposit, protected for both sides",
     intro:
-      "The money is locked in USDC on Stellar and released only when the guarantor and the landlord agree on how to split it. Safexy holds nothing, decides nothing, and never judges who is right.",
+      "When you rent, the landlord holds a cash deposit that sometimes never comes back. With Safexy that money is locked in a digital account and released only when the tenant and the landlord agree on how to split it. Nobody holds your money, nobody decides for you: no middlemen, no fine print.",
     cta: "Sign in",
     howItWorks: "How it works",
     steps: [
