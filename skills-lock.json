@@ -7,6 +7,20 @@
       "source": "addyosmani/web-quality-skills",
       "sourceType": "github"
     },
+    "antislop-copywriting": {
+      "commit": "815b7b8d112aa83cdf254ceeeb6574a9660286d3",
+      "computedHash": "a962d0633adffc3dd03737c03c5d6ff0e4b77a13106752fd223849303130b0bd",
+      "skillPath": "skills/antislop-copywriting/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "brand-guidelines": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "10067cdd9be9cd5d97c741fc6e25830135afa0e11cc71e567b75763e26d08799",
+      "skillPath": "skills/brand-guidelines/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
     "brand-identity": {
       "commit": "4a0a8b5b7a0f64bf0fc551978a18a591670a5223",
       "computedHash": "cc7cfba9ec4c23654417fc2faeab118fd32cd6cf10eb325753667794246e0695",
@@ -14,11 +28,39 @@
       "source": "arnabbagxd/Brand-building-skills",
       "sourceType": "github"
     },
+    "code-review-and-quality": {
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "computedHash": "ccb3124b9ab127198bc486f9eee698633dd5edd3e0e02237f64c69e1766c173b",
+      "skillPath": "skills/code-review-and-quality/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "90606af73c0848bc7d86e011a2e305c83961e0b3",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "doc-coauthoring": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "d32facc16a25b47a21a90e79c1e6c072d342a9e41b595b58b86f869ff33ccc26",
       "skillPath": "skills/doc-coauthoring/SKILL.md",
       "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "frontend-ui-engineering": {
+      "commit": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+      "computedHash": "90c4d59a0688d95873431aa6ed2c4b428578ee5923e4c8061a4afa11c80e2ee6",
+      "skillPath": "skills/frontend-ui-engineering/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "i18n-localization": {
+      "commit": "549ba3dc2eb1d40fccb5b6d792eba4101c80cd69",
+      "computedHash": "dab89dc3fb85fcef5e69a1c21eb4ac2646920d5265eb4bd9b403e1c449d3130b",
+      "skillPath": ".agents/skills/i18n-localization/SKILL.md",
+      "source": "vudovn/ag-kit",
       "sourceType": "github"
     },
     "web-design-guidelines": {
@@ -33,6 +75,13 @@
       "computedHash": "73ae10d780502c1e9269ca461622362839a855fcd4ec0d3091fed4b506110b3b",
       "skillPath": "skills/web-design-reviewer/SKILL.md",
       "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "web-quality-audit": {
+      "commit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "computedHash": "fed16ecc3591b557381b15f4c1659b5536f064cecea851799c2dad4668b325b4",
+      "skillPath": "skills/web-quality-audit/SKILL.md",
+      "source": "addyosmani/web-quality-skills",
       "sourceType": "github"
     },
     "webapp-testing": {
