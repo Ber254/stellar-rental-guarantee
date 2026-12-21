@@ -22,7 +22,11 @@ const geistMono = Geist_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = getDictionary(await getLocale());
-  return { title: meta.title, description: meta.description };
+  return {
+    title: meta.title,
+    description: meta.description,
+    other: { "theme-color": "#0b0f14" },
+  };
 }
 
 // Typed by hand instead of Next's generated `LayoutProps`, which only exists

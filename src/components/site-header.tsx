@@ -73,7 +73,7 @@ export async function SiteHeader({ theme }: { theme: Theme }) {
               <NavLink href="/login">{t.nav.signIn}</NavLink>
               <Link
                 href="/register"
-                className="rounded-card bg-gradient-to-r from-[#12A8FF] via-[#3B68FF] to-[#6D28D9] px-3.5 py-1.5 text-sm font-semibold text-white shadow-sm shadow-[#3B68FF]/25 transition hover:brightness-110"
+                className="rounded-card bg-accent px-3.5 py-1.5 text-sm font-bold text-accent-fg shadow-sm transition hover:brightness-105"
               >
                 {t.nav.signUp}
               </Link>

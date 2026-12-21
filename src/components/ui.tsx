@@ -100,7 +100,7 @@ export function Button({
 }: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "danger" }) {
   const tones = {
     primary:
-      "bg-gradient-to-r from-[#12A8FF] via-[#3B68FF] to-[#6D28D9] text-white font-semibold shadow-md shadow-[#3B68FF]/25 hover:brightness-110 active:scale-[0.99]",
+      "bg-accent text-accent-fg font-bold shadow-md shadow-accent/20 hover:brightness-105 active:scale-[0.99]",
     secondary:
       "border border-line bg-surface-muted/80 text-fg hover:border-accent/70 hover:bg-surface-muted",
     danger:
@@ -109,7 +109,7 @@ export function Button({
   return (
     <button
       {...props}
-      className={`inline-flex cursor-pointer items-center justify-center rounded-card px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${tones[variant]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center rounded-card px-4 py-2.5 text-sm font-medium transition focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 ${tones[variant]} ${className}`}
     />
   );
 }

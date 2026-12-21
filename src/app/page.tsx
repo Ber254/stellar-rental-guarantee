@@ -19,7 +19,7 @@ export default async function Home() {
         <div className="space-y-6 lg:col-span-7">
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent">
-              <span className="h-2 w-2 rounded-full bg-accent" />
+              <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
               {isEs ? "Tu garantía, sin vueltas." : "Your guarantee, no runaround."}
             </div>
             <span className="text-xs font-medium text-muted">
@@ -29,7 +29,7 @@ export default async function Home() {
             </span>
           </div>
 
-          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-5xl sm:leading-[1.12]">
+          <h1 className="text-3xl font-bold tracking-tight text-fg sm:text-5xl sm:leading-[1.12] [text-wrap:balance]">
             {t.home.title}
           </h1>
 
@@ -40,19 +40,19 @@ export default async function Home() {
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               href="/register"
-              className="rounded-card bg-gradient-to-r from-[#12A8FF] via-[#3B68FF] to-[#6D28D9] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#3B68FF]/25 transition hover:brightness-110"
+              className="rounded-card bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
             >
               {t.nav.signUp}
             </Link>
             <Link
               href="/login"
-              className="rounded-card border border-line bg-surface-muted px-5 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/70"
+              className="rounded-card border border-line bg-surface-muted px-5 py-2.5 text-sm font-semibold text-fg transition hover:border-accent/70 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
             >
               {t.nav.signIn}
             </Link>
             <Link
               href="/faq"
-              className="px-3 py-2 text-sm font-medium text-muted transition hover:text-fg"
+              className="px-3 py-2 text-sm font-medium text-muted transition hover:text-fg focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
             >
               {t.nav.faq} →
             </Link>

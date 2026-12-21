@@ -1,27 +1,29 @@
 @import "tailwindcss";
 
-/* Modern: Safexy brand palette — deep midnight navy with electric blue to indigo-violet accents. */
+/* Modern: Safexy identity — ink & signal. Warm near-black base, electric lime
+   accent (verified/go energy), cream text. Deliberately NOT the blue-purple
+   AI gradient cliché. */
 :root,
 [data-theme="modern"] {
-  --bg: #070b16;
-  --surface: #0d1428;
-  --surface-muted: #141f3a;
-  --fg: #f8fafc;
-  --muted: #94a3b8;
-  --line: #213159;
-  --accent: #3898ff;
-  --accent-fg: #ffffff;
-  --neutral-bg: #172340;
-  --neutral-fg: #cbd5e1;
-  --ok-bg: #0c352e;
-  --ok-fg: #6ee7b7;
-  --warn-bg: #3b2a0a;
+  --bg: #0b0f14;
+  --surface: #12181f;
+  --surface-muted: #19222c;
+  --fg: #f5f2ea;
+  --muted: #9aa7b4;
+  --line: #26313d;
+  --accent: #c6f24e;
+  --accent-fg: #0b0f14;
+  --neutral-bg: #1c2530;
+  --neutral-fg: #cdd6df;
+  --ok-bg: #12301f;
+  --ok-fg: #6ee7a0;
+  --warn-bg: #38290c;
   --warn-fg: #fcd34d;
-  --info-bg: #112a52;
+  --info-bg: #10263a;
   --info-fg: #7dd3fc;
-  --danger-bg: #3f1420;
+  --danger-bg: #3d1520;
   --danger-fg: #fda4af;
-  --card-radius: 1rem;
+  --card-radius: 0.75rem;
   --badge-radius: 9999px;
   color-scheme: dark;
   --ui-font: var(--font-geist-sans);
