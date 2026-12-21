@@ -1,5 +1,5 @@
 import { Keypair } from "@stellar/stellar-sdk";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { BASE_URL, gotoAndWait, uniqueUser, type TestUser } from "./helpers";
 
@@ -39,12 +39,43 @@ import { BASE_URL, gotoAndWait, uniqueUser, type TestUser } from "./helpers";
  *    (escrow), as the brief says.
  */
 
-/** 1,000 USDC shows up in the UI as "1,000 USDC" (en-US grouping + suffix). */
-const GUARANTEE_AMOUNT = "1000";
-const GUARANTEE_DISPLAY = "1,000 USDC";
+/** Shown in the UI as "500 USDC" (en-US grouping + suffix). Keep the amount
+ *  comfortably below the demo wallet's USDC balance — the funding checklist
+ *  reads it live from Horizon and "Depositar y bloquear" really moves it. */
+const GUARANTEE_AMOUNT = "500";
+const GUARANTEE_DISPLAY = "500 USDC";
 
 /** Generous budgets: real Stellar testnet transactions can be slow. */
 const CHAIN_TIMEOUT = 120_000;
+
+/** The app renders failures as <Alert tone="error"> (ui.tsx). */
+const errorAlert = (page: Page) => page.locator('p[role="alert"].text-danger-fg');
+
+/**
+ * Waits for the UI state a chain step should reach, but fails fast (instead of
+ * waiting out CHAIN_TIMEOUT) when the step errors and the page shows an alert.
+ */
+async function expectChainStep(
+  page: Page,
+  expected: Locator,
+  what: string,
+): Promise<void> {
+  const error = errorAlert(page).first();
+  await Promise.any([
+    expected.waitFor({ timeout: CHAIN_TIMEOUT }),
+    error.waitFor({ timeout: CHAIN_TIMEOUT }).then(async () => {
+      throw new Error(
+        `${what} failed — the page shows: "${((await error.textContent()) ?? "").trim()}"`,
+      );
+    }),
+  ]).catch((cause: unknown) => {
+    // Neither appeared: fall through to the plain assertion for the standard
+    // Playwright report. Anything else (our own message) rethrows.
+    if (cause instanceof AggregateError) return;
+    throw cause;
+  });
+  await expect(expected).toBeVisible();
+}
 
 /** Wallets behind the seeded @alice.guarantor / @bob.landlord demo accounts. */
 const SEEDED_GUARANTOR_WALLET =
@@ -197,7 +228,9 @@ test.describe("guarantee lifecycle", () => {
       // ---------------------------------------------------------------- 3
       await test.step("landlord accepts the guarantee from the dashboard", async () => {
         await gotoAndWait(landlordPage, "/dashboard");
-        await expect(landlordPage.getByText("Garantías a mi favor")).toBeVisible();
+        await expect(
+          landlordPage.getByRole("heading", { name: "Garantías a mi favor" }),
+        ).toBeVisible();
         // The dashboard card links straight to the contract detail.
         await landlordPage.locator(`a[href="/contracts/${contractId}"]`).click();
         await expect(landlordPage).toHaveURL(new RegExp(`/contracts/${contractId}`));
@@ -232,9 +265,11 @@ test.describe("guarantee lifecycle", () => {
           // Demo signers complete the step server-side (mode "done"): there is
           // no wallet prompt and the button flips to "Escrow registrado".
           await registerEscrow.click();
-          await expect(
+          await expectChainStep(
+            guarantorPage,
             guarantorPage.getByText("Escrow registrado en Stellar", { exact: true }),
-          ).toBeVisible({ timeout: CHAIN_TIMEOUT });
+            "registering the escrow",
+          );
         }
         // Without a configured chain the escrow is simulated and the button
         // starts out already marked as registered/disabled.
@@ -247,8 +282,11 @@ test.describe("guarantee lifecycle", () => {
           .click();
 
         // ACTIVE: money is locked and the return request becomes available.
-        await expect(guarantorPage.getByText(`Saldo bloqueado: ${GUARANTEE_DISPLAY}`))
-          .toBeVisible({ timeout: CHAIN_TIMEOUT });
+        await expectChainStep(
+          guarantorPage,
+          guarantorPage.getByText(`Saldo bloqueado: ${GUARANTEE_DISPLAY}`),
+          "locking the deposit",
+        );
         await expect(statusBadge(guarantorPage, "Activa")).toBeVisible();
         await expect(guarantorPage.getByText("Bloqueada", { exact: true })).toBeVisible();
         await expect(
@@ -267,9 +305,11 @@ test.describe("guarantee lifecycle", () => {
           .click();
 
         // RETURN_REQUESTED: the guarantor now waits for the counterparty.
-        await expect(
+        await expectChainStep(
+          guarantorPage,
           guarantorPage.getByText("Esperando a la otra parte."),
-        ).toBeVisible({ timeout: CHAIN_TIMEOUT });
+          "requesting the return",
+        );
         await expect(statusBadge(guarantorPage, "En devolución")).toBeVisible();
         await expect(
           guarantorPage.getByText("Propuesta de devolución", { exact: true }),
@@ -289,9 +329,11 @@ test.describe("guarantee lifecycle", () => {
         await landlordPage.getByRole("button", { name: "Aceptar", exact: true }).click();
 
         // AGREED: "Ejecutar y liberar" is offered to either party.
-        await expect(
+        await expectChainStep(
+          landlordPage,
           landlordPage.getByRole("button", { name: "Ejecutar y liberar" }),
-        ).toBeVisible({ timeout: CHAIN_TIMEOUT });
+          "accepting the split",
+        );
         await expect(
           landlordPage.getByText("Propuesta de devolución aceptada", { exact: true }),
         ).toBeVisible();
@@ -304,9 +346,11 @@ test.describe("guarantee lifecycle", () => {
           .click();
 
         // COMPLETED / RELEASED: nothing left locked.
-        await expect(
+        await expectChainStep(
+          guarantorPage,
           guarantorPage.getByText("La garantía se cerró. No queda nada bloqueado."),
-        ).toBeVisible({ timeout: CHAIN_TIMEOUT });
+          "executing the settlement",
+        );
         await expect(statusBadge(guarantorPage, "Completada")).toBeVisible();
         await expect(guarantorPage.getByText("Liberada", { exact: true })).toBeVisible();
         await expect(
@@ -325,8 +369,10 @@ test.describe("guarantee lifecycle", () => {
         ).toBeVisible();
       });
     } finally {
-      await guarantorContext.close();
-      await landlordContext.close();
+      // Best-effort cleanup: on failure these can race Playwright's trace
+      // collection and must never mask the real test error.
+      await guarantorContext.close().catch(() => {});
+      await landlordContext.close().catch(() => {});
     }
   });
 });
