@@ -4,7 +4,8 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { notifications } from "@/lib/db/schema";
-import { isChainConfigured } from "@/lib/env";
+import { isChainConfigured, serverEnv } from "@/lib/env";
+import { isMainnet } from "@/lib/stellar/key-separation";
 import { getDictionary, type Theme } from "@/lib/i18n";
 import { getLocale } from "@/lib/i18n/server";
 import { LogoutButton } from "./logout-button";
@@ -38,7 +39,7 @@ export async function SiteHeader({ theme }: { theme: Theme }) {
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent">
             <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            {isChainConfigured() ? t.nav.chainTestnet : t.nav.chainDemo}
+            {isChainConfigured() ? (isMainnet(serverEnv.stellarNetwork()) ? t.nav.chainMainnet : t.nav.chainTestnet) : t.nav.chainDemo}
           </span>
         </Link>
         <nav className="flex flex-wrap items-center gap-2 sm:gap-3">

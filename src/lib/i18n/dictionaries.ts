@@ -58,6 +58,7 @@ export const es = {
   nav: {
     brand: "Safexy",
     chainTestnet: "Stellar testnet",
+    chainMainnet: "Stellar mainnet",
     chainDemo: "Modo demo",
     dashboard: "Mis garantías",
     newGuarantee: "Nueva garantía",
@@ -464,6 +465,7 @@ export const en: Dictionary = {
   nav: {
     brand: "Safexy",
     chainTestnet: "Stellar testnet",
+    chainMainnet: "Stellar mainnet",
     chainDemo: "Demo mode",
     dashboard: "My guarantees",
     newGuarantee: "New guarantee",
