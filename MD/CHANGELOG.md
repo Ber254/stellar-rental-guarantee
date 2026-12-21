@@ -831,3 +831,53 @@ docs meta/registros). Resultado:
 - **Higiene:** `avatar-Ber254.png` (suelto en la raÃ­z) movido a `MD/ship-it/`.
 - **Dato verificado:** el contrato tiene **40 tests** de Rust (los documentos
   decÃ­an 37 desde antes de las Ãºltimas adiciones de arbitraje y admin).
+
+## 2026-12-20/21 — Cierre del challenge, arsenal de skills y endurecimiento total
+
+**Ship It Argentina — cerrado.** Safexy terminó **3.º de 22 con 420 pts** y badge
+**""MAINNET + MISIONES · GOLDEN TICKET""** (asado/merch asegurado). Entregado
+todo antes del congelamiento del 20 23:59: misión especial de mainnet (+150,
+las 5 funciones del frontend ejecutadas on-chain), misiones, funciones de
+testnet 5/5, contenido. Evidencia de la especial:
+MD/MAINNET_LAUNCH_EVIDENCE.md.
+
+**arsenal de skills instalado en `.agents/skills/` (19)** — viaja con el repo:
+seguridad, accesibilidad, diseño web, identidad de marca, canvas, superdesign,
+copywriting + antislop, CRO, i18n, pptx/docx, code review, frontend
+engineering, auditoría de calidad web y testing E2E.
+
+**Identidad de marca** (MD/BRAND_IDENTITY.md): paleta ""ink & signal""
+(tinta + lima), símbolo de dos partes sosteniendo el depósito
+(src/components/logo.tsx, src/app/icon.svg), y eliminación del gradiente
+azul-violeta en toda la app (el cliché ""web de IA"" que marcaron los usuarios
+de prueba).
+
+**Seguridad** (MD/SECURITY_REVIEW_2026-12-21.md ? todo corregido):
+- /api/v1/users filtraba passwordHash — corregido a columnas públicas.
+- **Aislamiento entre partners**: users.partnerId (migración 0009),
+  piActor y upsertManagedUser acotados al partner de la API key.
+- **Webhooks por tenant**: cada evento solo llega a los partners de las partes
+  del contrato.
+- **Anti-SSRF**: validación de URLs de webhooks (https, hosts privados
+  bloqueados, revalidación por hop en redirects — el code review
+  MD/CODE_REVIEW_2026-12-21.md encontró y cerró dos bypass: IPv6 y
+  redirects).
+- JSON malformado responde 400 (antes 500).
+
+**Calidad** (MD/A11Y_AUDIT_2026-12-21.md, MD/WEB_QUALITY_AUDIT_2026-12-21.md):
+18 hallazgos de accesibilidad corregidos (crítico: inputs de archivo
+inalcanzables por teclado) + **Lighthouse 100/100/100** (accesibilidad, mejores
+prácticas, SEO), robots.txt + sitemap.xml, OG image con Satori, skip link,
+reduced-motion.
+
+**Copy y conversión de la landing** (skills copywriting/antislop/CRO): jargon
+fuera del hero, CTA ""Crear cuenta gratis"", objeciones al lado del botón, CTA
+de cierre (la página terminaba sin próximo paso), demo etiquetado como
+demostración.
+
+**Testing**: suite Playwright (	ests/e2e/, 
+pm run test:e2e) — 8 tests base
+verificados contra producción + ciclo completo de garantía verificado dos veces
+contra testnet con transacciones reales. **111 tests de vitest** (19 archivos),
+lint y typecheck limpios; vitest/eslint excluyen .agents/ y artefactos de
+Playwright.

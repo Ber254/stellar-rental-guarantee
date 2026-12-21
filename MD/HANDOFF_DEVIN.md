@@ -3,7 +3,7 @@
 Contexto completo del proyecto para un agente nuevo. **Leer primero
 `MD/README.md`** (índice de la documentación) y `AGENTS.md` (reglas de Next.js).
 
-Actualizado: **2026-12-19**.
+Actualizado: **2026-12-21**.
 
 ---
 
@@ -31,13 +31,14 @@ Puntos que definen el producto:
 
 | Área | Estado |
 | --- | --- |
-| **Producto** | Completo y verificado: app en producción, contrato en **mainnet** (desde 2026-12-19) y en testnet (sandbox), 40 tests de Rust + 102 de la app (19 archivos), 42 transacciones on-chain con link público. API de partners `/api/v1` + webhooks firmados + `/docs` |
+| **Producto** | Completo y verificado: app en producción, contrato en **mainnet** (desde 2026-12-19) y en testnet (sandbox), **40 tests de Rust + 111 de vitest (19 archivos) + 9 de Playwright E2E** (`tests/e2e/`), Lighthouse **100/100/100** (accesibilidad, mejores prácticas, SEO), 42 transacciones on-chain con link público. API de partners `/api/v1` + webhooks firmados + `/docs`. Aislamiento entre tenants (`users.partnerId`) y anti-SSRF en webhooks endurecidos el 2026-12-21 (`MD/SECURITY_REVIEW_2026-12-21.md`) |
 | **Instaward 1** | **Entregado y cerrado** (2026-12-04): evidencia en Drive con el formato de BAF y formulario de cierre enviado |
-| **Instaward 2** | **Pagado** (2026-12-18: 43.079,46 XLM, tx `66dc1a9f…`). Sprint corriendo **18/12 → 17/01**. Entregables **1 (Safexy Core) y 3 (review + mainnet) CERRADOS**; falta solo el **2 (piloto con una institución)** |
+| **Instaward 2** | **Pagado** (2026-12-18: 43.079,46 XLM, tx `66dc1a9f…`). Sprint **2026-12-18 → 2027-01-17**. Entregables **1 (Safexy Core) y 3 (review + mainnet) CERRADOS**; falta solo el **2 (piloto con una institución)** |
+| **Ship It** | **CERRADO** (2026-12-20): Safexy terminó **3.º de 22 con 420 pts** y badge **Golden Ticket** (mainnet + misiones). Las entregas cerraron el 20/12 a las 23:59 y la evaluación está completa; la misión especial de mainnet quedó en `MD/MAINNET_LAUNCH_EVIDENCE.md` |
 | **Comercial** | Pendiente conseguir **una institución para el piloto** (banco, fintech o inmobiliaria). Es el Deliverable 2 y es lo que más puede frenar el sprint |
-| **Auditoría** | 15 hallazgos, **15 resueltos** (ver `MD/AUDIT_2026-12.md`); decisión de claves en `MD/CLAVES.md` |
+| **Auditoría** | Auditoría de diciembre: 15 hallazgos, **15 resueltos** (`MD/AUDIT_2026-12.md`). Revisión del 2026-12-21 sobre la API de partners: 4 hallazgos nuevos (passwordHash en la API, aislamiento de tenant, fan-out de webhooks, SSRF), **todos corregidos** (`MD/SECURITY_REVIEW_2026-12-21.md`, `MD/CODE_REVIEW_2026-12-21.md`). Decisión de claves en `MD/CLAVES.md` |
 
-## 3. Estado del sprint (30 dias: 18/12 -> 17/01)
+## 3. Estado del sprint (2026-12-18 → 2027-01-17)
 
 > El pago acreditó el 2026-12-18 y el sprint **está corriendo**. Estado por semana
 > abajo: lo único sin cerrar es el piloto (semana 3).
@@ -53,7 +54,7 @@ Puntos que definen el producto:
 
 **Stack:** Next.js 16 (App Router) + React 19 + TypeScript + Tailwind 4 ·
 Drizzle ORM sobre Postgres (Neon, con `pg` y TLS validado) · Stellar SDK 17 + Freighter · contrato
-Soroban en Rust · Vitest · Vercel.
+Soroban en Rust · Vitest + Playwright · Vercel.
 
 **Puntos clave del backend:**
 
@@ -72,7 +73,7 @@ Soroban en Rust · Vitest · Vercel.
   driver `neon-http` no se usa porque no soporta transacciones).
 - `scripts/check-key-separation.ts` — corre en cada build: en mainnet falla si
   la clave del servidor es la admin del contrato.
-- `contracts/safexy-guarantee/` — contrato Soroban con 37 tests.
+- `contracts/safexy-guarantee/` — contrato Soroban con 40 tests.
 
 **Comandos:**
 
@@ -80,10 +81,18 @@ Soroban en Rust · Vitest · Vercel.
 npm run lint        # eslint
 npm run typecheck   # tsc --noEmit
 npm test            # vitest (los de integración se saltan si no hay base)
+npm run test:e2e    # Playwright E2E (tests/e2e/): 8 tests base contra producción;
+                    # el de ciclo completo corre sólo con RUN_LIFECYCLE=1 + `npm run dev`
+                    # local + DEMO_SIGNER_SECRETS (las wallets demo firman solas)
 npm run db:migrate  # migraciones + siembra (sólo con modo demo)
-cd contracts && cargo test      # 37 tests del contrato
+cd contracts && cargo test      # 40 tests del contrato
 vercel --prod --yes             # deploy (a veces tira "Not authorized": reintentar)
 ```
+
+**Skills de agente:** el repo trae su arsenal en `.agents/skills/` (~20 skills:
+seguridad, accesibilidad, code review, diseño web y de marca, copywriting, CRO,
+i18n, pptx/docx, testing E2E…). Abrir la skill que corresponda antes de
+inventar un flujo propio.
 
 **Base local de tests:** Postgres 18 en el puerto 5433, cluster temporal. Si no
 está levantada, los tests de integración se saltan solos. Para correrlos:
@@ -113,6 +122,33 @@ no se toca.
    debilitar esa función.
 
 ## 6. Trabajo pendiente
+
+**Del sprint del Instaward 2 (arrancó 2026-12-18, cierra 2027-01-17):**
+
+1. **Piloto con una institución (Entregable 2)** — el único entregable abierto.
+   Conseguir un banco, fintech o inmobiliaria que ejecute 5 a 10 garantías
+   reales por la API dentro de su flujo, incluyendo su honorario de gestión. El
+   informe del piloto se completa con `MD/PILOT_REPORT_TEMPLATE.md`.
+2. **Cierre del sprint**: carpeta de evidencia en Drive + formulario de cierre
+   (Sprint Closeout), en el mismo formato que el Instaward 1 — el procedimiento
+   paso a paso está en `MD/ENTREGA_STELLAR.md`.
+3. **Handover de claves (2026-12-23)**: la wallet del proyecto pasa a multisig
+   2-de-2. Lo hace una persona, no un agente: pasos en `MD/CLAVES.md` y
+   `MD/GUIA_BERNARDO.md`.
+
+**Backlog post-revisión (2026-12-21, `MD/CODE_REVIEW_2026-12-21.md`):**
+
+4. **Backfill de `partner_id`** para los usuarios gestionados anteriores a la
+   migración 0009: sin el backfill, su partner ve 404 en todo y no puede
+   reclamar el alias. Si nadie pre-existe a la migración, es un no-op — pero
+   **declararlo en las notas del deploy**.
+5. Las entregas de webhook legacy `PENDING` anteriores al aislamiento de tenant
+   se fugaron a todos los partners: marcarlas `FAILED` en el próximo deploy.
+6. **Riesgos aceptados** (documentados, sin acción inmediata): entregas de
+   webhook *fire-and-forget* que pueden salir antes de que commitee la
+   transacción (semántica at-least-once), `ON DELETE set null` en `partner_id`
+   (borrar un partner deja sus usuarios sin dueño y sin login), y DNS rebinding
+   fuera del alcance del guard anti-SSRF.
 
 De la auditoría (`MD/AUDIT_2026-12.md`), todo lo de código quedó cerrado el
 2026-12-06. Queda:
@@ -163,7 +199,12 @@ Otros pendientes encontrados al revisar la documentación (2026-12-06):
 | Aplicación al Instaward 2 | `MD/INSTAWARD2_APPLICATION_EN.md` |
 | Deploy a mainnet (hecho, con links) | `MD/MAINNET_DEPLOY.md` |
 | Evidencia de Safexy Core (Entregable 1) | `MD/SAFEXY_CORE_EVIDENCE.md` |
-| Runbook de claves y mainnet | `MD/CLAVES.md`, `MD/GUIA_BERNARDO.md` |
+| Evidencia de la misión de mainnet (Ship It) | `MD/MAINNET_LAUNCH_EVIDENCE.md` |
+| Plantilla del informe del piloto (Entregable 2) | `MD/PILOT_REPORT_TEMPLATE.md` |
+| Runbook de claves y mainnet | `MD/CLAVES.md`, `MD/GUIA_BERNARDO.md`, `MD/PROMPT_CLAUDE_BERNARDO.md` |
+| Identidad visual de la marca | `MD/BRAND_IDENTITY.md` |
+| Seguridad (2026-12-21) | `MD/SECURITY_REVIEW_2026-12-21.md` (hallazgos de la API de partners), `MD/CODE_REVIEW_2026-12-21.md` (code review del endurecimiento) |
+| Calidad (2026-12-21) | `MD/A11Y_AUDIT_2026-12-21.md` (WCAG 2.2 AA), `MD/WEB_QUALITY_AUDIT_2026-12-21.md` (Lighthouse 100/100/100) |
 
 ## 9. Infraestructura y credenciales
 

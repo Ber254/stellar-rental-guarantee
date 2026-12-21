@@ -5,11 +5,11 @@ SQL en `drizzle/`, aplicadas con `npm run db:migrate`.
 
 ## Modelo actual
 
-Doce tablas (dieciséis desde 2026-12-19, ver nota al final). Los montos son `numeric(20,7)` y las fechas `timestamptz`.
+Dieciséis tablas. Los montos son `numeric(20,7)` y las fechas `timestamptz`.
 
 | Tabla | Rol |
 | --- | --- |
-| `users` | email único, alias legible (único, normalizado), nombre y apellido, hash de contraseña, `stellar_address`, `photo_url`, `session_version` (se incrementa al cerrar sesión e invalida los tokens anteriores). |
+| `users` | email único, alias legible (único, normalizado), nombre y apellido, hash de contraseña, `stellar_address`, `photo_url`, `session_version` (se incrementa al cerrar sesión e invalida los tokens anteriores), `partner_id` (nullable → `partners`, `ON DELETE set null`: el partner que lo gestiona vía API; `NULL` = alta web propia, migración `0009`). |
 | `user_alias_history` | alias anterior en cada cambio (`src/lib/alias.ts`). |
 | `properties` | etiqueta y dirección del inmueble (opcional). |
 | `rental_contracts` | la garantía: referencia `SFX-AAAA-NNNNNN`, garante, locador, wallets, monto de garantía, alquiler, **honorario de gestión de la inmobiliaria** (informativo, fuera del escrow), fechas, estado, `invite_token` (legado, sin uso). |
@@ -21,11 +21,18 @@ Doce tablas (dieciséis desde 2026-12-19, ver nota al final). Los montos son `nu
 | `blockchain_transactions` | una fila por operación on-chain: tipo, estado, hash, ledger, red, monto. |
 | `notifications` | avisos por usuario, tipados (`kind` + `data`), con `read_at`. |
 | `contract_counters` | secuencia anual de referencias (sembrada por encima de los IDs históricos). |
+| `partners` | tenant de la API de partners (Safexy Core): nombre único. |
+| `api_keys` | claves por partner: `key_prefix` público único, `key_hash` (SHA-256; la clave nunca se guarda), `scopes`, `revoked_at`. |
+| `webhook_subscriptions` | una suscripción por partner: URL, secreto de firma propio, `events` (vacío = todas las transiciones), `active`. |
+| `webhook_deliveries` | cola de entregas: `payload` jsonb, estado (`PENDING/DELIVERED/FAILED`), intentos, `next_attempt_at`, `last_error`. |
 
 Índices únicos en `users.email`, `users.alias`,
 `rental_contracts.reference`, `rental_contracts.invite_token` (legado: ya no se genera y admite `NULL`),
-`guarantees.contract_id` y `guarantees.on_chain_id`. Claves foráneas con
-`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas.
+`guarantees.contract_id`, `guarantees.on_chain_id`, `partners.name` y
+`api_keys.key_prefix`. Claves foráneas con
+`onDelete: restrict` en las entidades fuertes y `cascade` en las tablas hijas
+(`users.partner_id` es la excepción: `set null`, para no borrar usuarios cuando
+desaparece un partner).
 
 `CHECK` constraints (migración `0004`): montos de garantía, del alquiler, del
 honorario, de propuestas, acuerdos, extensiones y transacciones positivos o no
@@ -83,6 +90,9 @@ base vacía o limpiar `rental_contracts`/`guarantees` antes, porque
 | `0004_db_check_constraints` | 17 `CHECK` constraints (se crean `NOT VALID` y se validan; si una fila vieja no cumple, queda sin validar y el build lo informa). |
 | `0005_users_session_version` | `users.session_version` para revocar sesiones al cerrar sesión. |
 | `0006_invite_token_optional` | `invite_token` admite `NULL` (ya no se genera). |
+| `0007_square_azazel` | API de partners: `partners`, `api_keys`. |
+| `0008_slim_pride` | Webhooks: `webhook_subscriptions`, `webhook_deliveries`. |
+| `0009_reflective_wonder_man` | `users.partner_id` (tenancy de la API de partners, `ON DELETE set null`). |
 
 Corren en cada build de Vercel (`scripts/migrate.ts`), que además informa si
 alguna `CHECK` constraint quedó sin validar.
@@ -95,9 +105,11 @@ alguna `CHECK` constraint quedó sin validar.
 - Las migraciones se generan con `npm run db:generate` y se revisan a mano
   antes de aplicarse; no se edita el snapshot de Drizzle a mano.
 
-## Nota (2026-12-19)
+## Nota (2026-12-19 → 2026-12-21)
 
-Las migraciones `0007_square_azazel` y `0008_slim_pride` agregaron cuatro tablas
-a las doce de arriba: `partners`, `api_keys` (API de partners con scopes) y
-`webhook_subscriptions`, `webhook_deliveries` (webhooks firmados con reintentos).
-Total actual: **16 tablas** (`src/lib/db/schema.ts`).
+Las migraciones `0007_square_azazel` y `0008_slim_pride` (2026-12-19) agregaron
+cuatro tablas a las doce originales: `partners`, `api_keys` (API de partners con
+scopes) y `webhook_subscriptions`, `webhook_deliveries` (webhooks firmados con
+reintentos). La `0009_reflective_wonder_man` (2026-12-21) agregó
+`users.partner_id` para el aislamiento por tenant. Total actual:
+**16 tablas** (`src/lib/db/schema.ts`).
