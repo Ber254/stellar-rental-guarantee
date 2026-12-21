@@ -50,21 +50,20 @@ propone) y **0,1% se queda en Safexy**. El objetivo no es la comisión: es
   ronda posible: tiene que cerrar con broche.
 - "Pago primero, sprint después" — regla de oro del proceso.
 
-## Intel competitiva del cohort ganador del ABC (para diferenciarnos)
+## Intel competitiva
 
-| Equipo | Lugar | Qué | Nuestra jugada |
-| --- | --- | --- | --- |
-| Fractachain | 1.º | Mercado RWA regulado (tokenización de inmuebles) | **Complementarios**: ellos inversión, nosotros alquiler. Sin choque, posible integración |
-| **Safexy** | **2.º** | Garantías de alquiler + API | — |
-| Changuito | 3.º | Agente de compras + USDC | Ellos: uso real. Nosotros: infraestructura + mainnet |
-| Lumina | ⭐ | Indexer Stellar + GraphQL | **Integración**: su indexer puede publicar los eventos de nuestro contrato |
-| Cavos | ⭐ | Wallets embebidas | Su login sin fricción en nuestro widget para instituciones |
-| E4C | ⭐ | Tokenización + educación | Sin roce |
+El análisis detallado del cohort y del pipeline vive en **notas privadas
+locales** (`.notes/`, fuera de git): no se publica ni se cita en documentos
+del repo.
 
-**Integración propuesta (impacto de ecosistema para el SCF):** Lumina indexa
-los eventos del contrato de Safexy → su explorador muestra las garantías; a
-nosotros nos da visibilidad, a ellos adopción. El chat de BAF lo pidió
-explícitamente: "la matriz de integración: no reinventar lo que ya existe".
+Lo que sí es estrategia **pública** (vale decirlo en voz alta):
+- **Integración entre proyectos del ecosistema**: proponer que un indexador
+  Stellar publique los eventos de nuestro contrato, o que un proveedor de
+  wallets embebidas potencie nuestro widget para instituciones. El chat de BAF
+  lo pidió explícitamente ("matriz de integración: no reinventar lo que ya
+  existe y poder integrarnos entre nosotros").
+- **Nuestro posicionamiento**: garantías de alquiler — el lado "uso" del mundo
+  inmobiliario, complementario de las plataformas de inversión tokenizada.
 
 ## Lo que gana el SCF (checklist de Apex + criterios)
 
