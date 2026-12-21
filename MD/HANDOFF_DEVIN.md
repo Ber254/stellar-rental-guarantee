@@ -201,7 +201,7 @@ Otros pendientes encontrados al revisar la documentación (2026-12-06):
 | Evidencia de Safexy Core (Entregable 1) | `MD/SAFEXY_CORE_EVIDENCE.md` |
 | Evidencia de la misión de mainnet (Ship It) | `MD/MAINNET_LAUNCH_EVIDENCE.md` |
 | Plantilla del informe del piloto (Entregable 2) | `MD/PILOT_REPORT_TEMPLATE.md` |
-| Runbook de claves y mainnet | `MD/CLAVES.md`, `MD/GUIA_BERNARDO.md`, `MD/PROMPT_CLAUDE_BERNARDO.md` |
+| Runbook de claves y mainnet | `MD/CLAVES.md`, `MD/GUIA_BERNARDO.md` |
 | Identidad visual de la marca | `MD/BRAND_IDENTITY.md` |
 | Seguridad (2026-12-21) | `MD/SECURITY_REVIEW_2026-12-21.md` (hallazgos de la API de partners), `MD/CODE_REVIEW_2026-12-21.md` (code review del endurecimiento) |
 | Calidad (2026-12-21) | `MD/A11Y_AUDIT_2026-12-21.md` (WCAG 2.2 AA), `MD/WEB_QUALITY_AUDIT_2026-12-21.md` (Lighthouse 100/100/100) |

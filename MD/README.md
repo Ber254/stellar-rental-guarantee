@@ -57,10 +57,9 @@ estado del proyecto, qué hacer, invariantes y convenciones.
 | Documento | Contiene |
 | --- | --- |
 | `CLAVES.md` | Quién firma qué (clave caliente, admin multisig, tesorería), respaldo de claves y procedimiento ensayado para mainnet. |
-| `GUIA_BERNARDO.md` / `PROMPT_CLAUDE_BERNARDO.md` | Guía y prompt usados para el deploy de mainnet. |
+| `GUIA_BERNARDO.md` | Guía sin tecnicismos usada para el deploy de mainnet (operación completada el 2026-12-19). |
 | `GUIA_REVISORA.md` | Guía paso a paso en español para que una revisora pruebe la demo sin saber blockchain. |
 | `PILOT_REPORT_TEMPLATE.md` | Plantilla del informe del piloto (Entregable 2 del Instaward 2): alcance, tiempos, fricciones y txs. |
-| `FUNDING.md` | Funding-readiness package: camino a Instaward/SCF, deck, roadmap y evidencia en testnet. |
 | `DECK.md` | Guión del pitch de 10 slides para el Instaward/SCF. |
 | `PLAN_ETAPA_2.md` | Plan de la segunda etapa: de producto a infraestructura (Safexy Core), entregables, métricas y ask. |
 | `SOW_ETAPA_2.md` | Borrador del SOW para el segundo Instaward (Safexy Core), listo para el formulario. |

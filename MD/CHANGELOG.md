@@ -881,3 +881,17 @@ verificados contra producción + ciclo completo de garantía verificado dos veces
 contra testnet con transacciones reales. **111 tests de vitest** (19 archivos),
 lint y typecheck limpios; vitest/eslint excluyen .agents/ y artefactos de
 Playwright.
+
+## 2026-12-21 (cierre) — Limpieza de documentación
+
+- **Eliminados por obsoletos** (el historial de git los preserva):
+  MD/FUNDING.md (paquete histórico del push de financiamiento oct-nov;
+  objetivo cumplido con los dos Instaward) y MD/PROMPT_CLAUDE_BERNARDO.md
+  (prompt de una operación terminada el 19/12). Referencias limpiadas en
+  MD/README.md y MD/HANDOFF_DEVIN.md.
+- **Conservados** por ser evidencia o estar referenciados desde ella:
+  GUIA_BERNARDO.md (citado por MAINNET_DEPLOY.md), las capturas antiguas
+  (VERIFICATION.md las referencia) y el resto de registros congelados.
+- CORE_BOOTSTRAP_KEY documentada en .env.example.
+- Auditoría final: los 33 documentos restantes de MD/ están vigentes o
+  congelados como registro; el índice (MD/README.md) referencia a todos.
