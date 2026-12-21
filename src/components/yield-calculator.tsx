@@ -13,11 +13,14 @@ export function YieldCalculator({ locale }: { locale: string }) {
   const amount = Math.max(0, Number(amountStr) || 0);
   const months = Math.max(1, Math.min(120, Number(monthsStr) || 12));
   const apy = Math.max(0, Math.min(30, Number(apyStr) || 0));
+  const years = months / 12;
 
   const safexyFee = amount * 0.005;
-  const traditionalSuretyCost = amount * 1.5; // ~1.5x monthly deposit sunk cost
-  const estimatedYield = amount * (apy / 100) * (months / 12);
-  const netGainVsSurety = traditionalSuretyCost - safexyFee + estimatedYield;
+  // Surety bond premium: ~5% per year of the guaranteed amount (market range
+  // 3–6% — see MD/COMPETENCIA.md). Sunk cost: never refunded at lease end.
+  const traditionalSuretyCost = amount * 0.05 * years;
+  // APY compounds: what the deposit could earn if put to work in DeFi.
+  const estimatedYield = amount * (Math.pow(1 + apy / 100, years) - 1);
 
   const fmt = (n: number) =>
     n.toLocaleString("en-US", {
@@ -81,8 +84,8 @@ export function YieldCalculator({ locale }: { locale: string }) {
             </p>
             <p className="mt-1 text-[11px] text-muted">
               {isEs
-                ? "Prima perdida (no reembolsable al finalizar)"
-                : "Sunk premium (non-refundable at lease end)"}
+                ? "Prima perdida · ~5% anual (rango de mercado 3–6%), no reembolsable"
+                : "Sunk premium · ~5% per year (market range 3–6%), non-refundable"}
             </p>
           </div>
 
@@ -111,8 +114,8 @@ export function YieldCalculator({ locale }: { locale: string }) {
             </p>
             <p className="mt-1 text-[11px] text-muted">
               {isEs
-                ? `Ventaja neta total: +${fmt(netGainVsSurety)} USDC`
-                : `Total net advantage: +${fmt(netGainVsSurety)} USDC`}
+                ? `Ahorro vs. caución: ${fmt(traditionalSuretyCost - safexyFee)} · rendimiento potencial del depósito en DeFi: ${fmt(estimatedYield)}`
+                : `Savings vs. surety: ${fmt(traditionalSuretyCost - safexyFee)} · potential DeFi yield on the deposit: ${fmt(estimatedYield)}`}
             </p>
           </div>
         </div>
