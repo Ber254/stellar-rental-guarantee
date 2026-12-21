@@ -500,7 +500,7 @@ export async function getContractForUser(contractId: string, userId: string) {
   return { ...row, contract: await applyPendingExpiry(row.contract) };
 }
 
-const PUBLIC_USER_COLUMNS = {
+export const PUBLIC_USER_COLUMNS = {
   id: users.id,
   name: users.name,
   lastName: users.lastName,

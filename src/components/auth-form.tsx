@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { apiErrorMessage } from "@/lib/i18n";
 
 import { useI18n } from "./i18n-provider";
+import { SafexyMark } from "./logo";
 import { Alert, Button, Card, Field, Input } from "./ui";
 
 export function AuthForm({
@@ -90,12 +91,9 @@ export function AuthForm({
   return (
     <div className="mx-auto max-w-md space-y-6">
       <div className="flex flex-col items-center text-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/safexy-icon.png"
-          alt="Safexy"
-          className="h-14 w-auto drop-shadow-[0_4px_14px_rgba(56,152,255,0.4)]"
-        />
+        <span aria-hidden="true" className="text-fg">
+          <SafexyMark className="h-14 w-14" />
+        </span>
         <p className="mt-2 text-2xl font-extrabold lowercase tracking-tight text-fg">
           safexy
         </p>

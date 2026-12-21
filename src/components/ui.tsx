@@ -56,7 +56,7 @@ export function StatusBadge({
     <span
       className={`inline-flex items-center gap-1.5 rounded-badge border px-3 py-1 text-xs font-semibold tracking-wide ${STATUS_TONES[status]}`}
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
       {label}
     </span>
   );
