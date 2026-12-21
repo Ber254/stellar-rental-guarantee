@@ -11,7 +11,6 @@ export default async function Home() {
   if (await getCurrentUser()) redirect("/dashboard");
   const locale = await getLocale();
   const t = getDictionary(locale);
-  const isEs = locale === "es";
 
   return (
     <div className="space-y-12">
@@ -20,12 +19,10 @@ export default async function Home() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3.5 py-1 text-xs font-semibold text-accent">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
-              {isEs ? "Tu garantía, sin vueltas." : "Your guarantee, no runaround."}
+              {t.home.eyebrow}
             </div>
             <span className="text-xs font-medium text-muted">
-              {isEs
-                ? "Escrow no custodial en Stellar · USDC · 0,5% comisión"
-                : "Non-custodial escrow on Stellar · USDC · 0.5% fee"}
+              {t.home.trustLine}
             </span>
           </div>
 
@@ -42,7 +39,7 @@ export default async function Home() {
               href="/register"
               className="rounded-card bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
             >
-              {t.nav.signUp}
+              {t.home.cta}
             </Link>
             <Link
               href="/login"
@@ -58,25 +55,21 @@ export default async function Home() {
             </Link>
           </div>
 
+          <p className="text-xs leading-relaxed text-muted">{t.home.ctaNote}</p>
+
           <div className="grid grid-cols-3 gap-3 border-t border-line/60 pt-5 text-xs">
-            <div>
-              <p className="font-mono text-base font-bold text-accent">100% USDC</p>
-              <p className="text-muted">
-                {isEs ? "Custodia en contrato Soroban" : "Held in Soroban contract"}
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-base font-bold text-fg">0,5%</p>
-              <p className="text-muted">
-                {isEs ? "Sólo sobre monto devuelto" : "Only on returned amount"}
-              </p>
-            </div>
-            <div>
-              <p className="font-mono text-base font-bold text-fg">2-de-2</p>
-              <p className="text-muted">
-                {isEs ? "Sin retiros unilaterales" : "No unilateral withdrawals"}
-              </p>
-            </div>
+            {t.home.stats.map((stat, index) => (
+              <div key={stat.value}>
+                <p
+                  className={`font-mono text-base font-bold ${
+                    index === 0 ? "text-accent" : "text-fg"
+                  }`}
+                >
+                  {stat.value}
+                </p>
+                <p className="text-muted">{stat.label}</p>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -95,13 +88,11 @@ export default async function Home() {
 
             <div className="rounded-lg border border-line/70 bg-surface p-4">
               <p className="text-xs text-muted">
-                {isEs ? "Saldo protegido en Soroban" : "Protected balance on Soroban"}
+                {t.home.previewLocked}
               </p>
               <p className="mt-1 font-mono text-2xl font-bold text-accent">1,000 USDC</p>
               <p className="mt-1 text-xs text-muted">
-                {isEs
-                  ? "Admite devoluciones parciales y extensiones on-chain"
-                  : "Supports partial returns and on-chain extensions"}
+                {t.home.previewFeatures}
               </p>
             </div>
 
@@ -115,12 +106,16 @@ export default async function Home() {
                 <span className="font-mono font-medium text-fg">@bob.landlord</span>
               </div>
             </div>
+
+            <p className="border-t border-line/60 pt-3 text-[11px] text-muted">
+              {t.home.previewNote}
+            </p>
           </div>
         </div>
       </div>
 
       <Card title={t.home.howItWorks}>
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {t.home.steps.map((step, index) => (
             <li
               key={step.title}
@@ -137,6 +132,29 @@ export default async function Home() {
       </Card>
 
       <YieldCalculator locale={locale} />
+
+      <section className="rounded-card border border-accent/30 bg-surface/80 p-8 text-center shadow-xl shadow-black/20 sm:p-10">
+        <h2 className="text-xl font-semibold tracking-tight text-fg sm:text-2xl [text-wrap:balance]">
+          {t.home.closingTitle}
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
+          {t.home.closingBody}
+        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/register"
+            className="rounded-card bg-accent px-5 py-2.5 text-sm font-bold text-accent-fg shadow-md shadow-accent/20 transition hover:brightness-105 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
+          >
+            {t.home.cta}
+          </Link>
+          <Link
+            href="/faq"
+            className="px-3 py-2 text-sm font-medium text-muted transition hover:text-fg focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg focus-visible:outline-none"
+          >
+            {t.nav.faq} →
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

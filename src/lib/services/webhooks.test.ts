@@ -8,6 +8,7 @@ config({ path: ".env" });
 // Imported after the env is loaded: `@/lib/db` requires DATABASE_URL and ESM
 // imports would otherwise run before `config()` above.
 const {
+  assertSafeWebhookUrl,
   generateWebhookSecret,
   signWebhook,
   verifyWebhookSignature,
@@ -66,9 +67,98 @@ describe("webhook signatures", () => {
   });
 });
 
+describe("webhook URL guard (anti-SSRF)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("rejects anything that is not a valid http(s) URL", () => {
+    for (const raw of [
+      "not a url",
+      "ftp://receiver.test/hooks",
+      "file:///etc/passwd",
+      "javascript:alert(1)",
+      "data:text/plain,hello",
+    ]) {
+      expect(() => assertSafeWebhookUrl(raw)).toThrow();
+    }
+  });
+
+  it("rejects plain http except for local receivers outside production", () => {
+    expect(() => assertSafeWebhookUrl("http://receiver.test/hooks")).toThrow(/https/);
+    expect(assertSafeWebhookUrl("http://localhost:8787/hooks").port).toBe("8787");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => assertSafeWebhookUrl("http://localhost:8787/hooks")).toThrow(/public host/);
+  });
+
+  it("rejects private and reserved literal IPs in every spelling (production)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const raw of [
+      "https://127.0.0.1/x",
+      "https://127.1/x", // short form -> 127.0.0.1
+      "https://2130706433/x", // decimal spelling
+      "https://0x7f000001/x", // hex spelling
+      "https://0177.0.0.1/x", // octal spelling
+      "https://0.0.0.0/x",
+      "https://10.1.2.3/x",
+      "https://172.16.0.1/x",
+      "https://192.168.1.1/x",
+      "https://100.64.0.1/x", // carrier-grade NAT
+      "https://169.254.169.254/latest/meta-data/", // cloud metadata
+      "https://[::1]/x",
+      "https://[::]/x",
+      "https://[fd00::1]/x", // unique-local
+      "https://[fe80::1]/x", // link-local
+      "https://[::ffff:7f00:1]/x", // IPv4-mapped loopback
+      "https://[64:ff9b::7f00:1]/x", // NAT64-embedded loopback
+      "https://[2002:7f00:1::]/x", // 6to4-embedded loopback
+    ]) {
+      expect(() => assertSafeWebhookUrl(raw), raw).toThrow(/public host/);
+    }
+  });
+
+  it("rejects internal host names, trailing dots included (production)", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const raw of [
+      "https://localhost/x",
+      "https://LOCALHOST/x",
+      "https://localhost./x", // trailing dot
+      "https://app.localhost/x",
+      "https://printer.local/x", // mDNS
+    ]) {
+      expect(() => assertSafeWebhookUrl(raw), raw).toThrow(/public host/);
+    }
+  });
+
+  it("applies the private ranges to their exact boundaries", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const raw of [
+      "https://172.31.255.255/x",
+      "https://100.64.0.0/x",
+      "https://100.127.255.255/x",
+    ]) {
+      expect(() => assertSafeWebhookUrl(raw), raw).toThrow(/public host/);
+    }
+    for (const raw of [
+      "https://172.32.0.0/x",
+      "https://100.63.255.255/x",
+      "https://100.128.0.0/x",
+    ]) {
+      expect(() => assertSafeWebhookUrl(raw), raw).not.toThrow();
+    }
+  });
+
+  it("keeps public receivers working in production", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => assertSafeWebhookUrl("https://receiver.test/hooks")).not.toThrow();
+    expect(() => assertSafeWebhookUrl("https://[2606:4700::1111]/hooks")).not.toThrow();
+  });
+});
+
 describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   /** A first attempt that never resolves keeps queue rows in PENDING. */
@@ -282,5 +372,85 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
     expect(
       verifyWebhookSignature(subscription.secret, String(init.body), headers["x-safexy-signature"]),
     ).toBe(true);
+  });
+
+  it("refuses to follow a redirect into private infrastructure", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const { subscription } = await makePartnerWithSubscription([]);
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(null, {
+          status: 302,
+          headers: { location: "http://169.254.169.254/latest/meta-data/" },
+        }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const [delivery] = await db!
+      .insert(schema!.webhookDeliveries)
+      .values({
+        subscriptionId: subscription.id,
+        kind: "GUARANTEE_FUNDED",
+        payload: { id: "mno", event: "GUARANTEE_FUNDED", data: {} },
+      })
+      .returning();
+
+    await webhooks!.attemptDelivery(delivery, subscription);
+
+    const [after] = await db!
+      .select()
+      .from(schema!.webhookDeliveries)
+      .where(eq(schema!.webhookDeliveries.id, delivery.id));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(after.status).toBe("PENDING");
+    expect(after.lastError).toContain("public host");
+  });
+
+  it("follows redirects that stay on public https", async () => {
+    const { subscription } = await makePartnerWithSubscription([]);
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(null, {
+          status: 302,
+          headers: { location: "https://receiver.test/final" },
+        }),
+      )
+      .mockResolvedValueOnce(new Response("ok", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const [delivery] = await db!
+      .insert(schema!.webhookDeliveries)
+      .values({
+        subscriptionId: subscription.id,
+        kind: "GUARANTEE_FUNDED",
+        payload: { id: "pqr", event: "GUARANTEE_FUNDED", data: {} },
+      })
+      .returning();
+
+    await webhooks!.attemptDelivery(delivery, subscription);
+
+    const [after] = await db!
+      .select()
+      .from(schema!.webhookDeliveries)
+      .where(eq(schema!.webhookDeliveries.id, delivery.id));
+    expect(after.status).toBe("DELIVERED");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [secondUrl] = fetchMock.mock.calls[1] as unknown as [string];
+    expect(secondUrl).toBe("https://receiver.test/final");
+  });
+
+  it("keeps events of web-user contracts away from every partner", async () => {
+    hangFetch();
+    const { subscription } = await makePartnerWithSubscription([]);
+    const contract = await makeContractWithParties(null, null);
+
+    await webhooks!.enqueueWebhooks(contract.id, "GUARANTEE_RECEIVED", {
+      reference: "SFX-2026-TEST",
+    });
+
+    const rows = await db!
+      .select()
+      .from(schema!.webhookDeliveries)
+      .where(eq(schema!.webhookDeliveries.subscriptionId, subscription.id));
+    expect(rows).toHaveLength(0);
   });
 });

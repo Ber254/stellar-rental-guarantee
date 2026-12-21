@@ -21,7 +21,9 @@ test.describe("landing page", () => {
     await expect(header.getByRole("link", { name: "Crear cuenta" })).toBeVisible();
 
     // Hero copy and the "how it works" section.
-    await expect(page.getByText(/Escrow no custodial en Stellar/)).toBeVisible();
+    await expect(page.getByText(/Bloqueado en un contrato de Stellar/)).toBeVisible();
+    await expect(page.getByText(/0,5% s.lo sobre lo devuelto/)).toBeVisible();
+    await expect(page.getByRole("link", { name: "Crear cuenta gratis" }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: /C.mo funciona/ })).toBeVisible();
   });
 

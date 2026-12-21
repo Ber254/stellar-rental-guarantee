@@ -2,9 +2,9 @@ import type { ErrorCode } from "@/lib/services/errors";
 
 export const es = {
   meta: {
-    title: "Safexy — Garantía de alquiler simple y protegida",
+    title: "Safexy: tu depósito de alquiler, protegido para los dos",
     description:
-      "Bloqueá la garantía del alquiler en USDC sobre Stellar y liberala sólo cuando garante y locador acuerdan cómo repartirla.",
+      "Bloqueá el depósito del alquiler en USDC sobre Stellar y liberalo cuando las dos partes acuerdan el reparto. Safexy cobra 0,5% sobre el monto devuelto.",
   },
   guaranteeStatus: {
     CREATED: "Registrada",
@@ -75,33 +75,57 @@ export const es = {
   },
   home: {
     title: "Tu depósito de alquiler, protegido para los dos",
+    eyebrow: "Garantía de alquiler para inquilinos y dueños",
+    trustLine: "Bloqueado en un contrato de Stellar · USDC · 0,5% sólo sobre lo devuelto",
     intro:
-      "Cuando alquilás, el locador se queda con un depósito en efectivo que a veces no vuelve. Con Safexy ese dinero queda bloqueado en una cuenta digital y solo se libera cuando garante y locador se ponen de acuerdo en cómo repartirlo. Nadie se queda con tu plata, nadie decide por vos: sin intermediarios ni letra chica.",
-    cta: "Ingresar",
-    amountHint: "En USDC — 1 USDC equivale a 1 dólar (≈ USD).",
+      "Cuando alquilás, entregás un depósito en efectivo que el locador guarda y a veces no devuelve. Con Safexy ese dinero queda como USDC, bloqueado hasta que los dos acuerden el reparto. El contrato paga a cada uno exactamente lo que acordaron.",
+    cta: "Crear cuenta gratis",
+    ctaNote:
+      "La misma cuenta sirve para los dos lados: podés depositar una garantía o recibir una. El contrato de Stellar resguarda el dinero.",
+    amountHint: "En USDC. 1 USDC equivale a 1 dólar (≈ USD).",
     howItWorks: "¿Cómo funciona?",
     steps: [
       {
-        title: "1. Creás la garantía",
-        body: "Ingresás el alias del locador, el monto y el período.",
+        title: "Creás la garantía",
+        body: "Ingresás el alias del locador, el monto y el período del alquiler.",
       },
       {
-        title: "2. Se bloquea el depósito",
-        body: "El monto queda protegido en USDC dentro de un escrow en Stellar.",
+        title: "Depositás el monto",
+        body: "El monto queda en USDC y el contrato de Stellar lo bloquea hasta que haya acuerdo.",
       },
       {
-        title: "3. Pedís la devolución",
-        body: "Total o parcial, cuando quieras durante la garantía.",
+        title: "Pedís la devolución",
+        body: "Cuando termina el alquiler, pedís que te devuelvan todo o una parte.",
       },
       {
-        title: "4. Se acuerda el reparto",
-        body: "El locador aprueba, rechaza o propone una contraoferta.",
+        title: "El locador responde",
+        body: "Aprueba tu propuesta, la rechaza con motivo o hace una contraoferta.",
       },
       {
-        title: "5. Se libera",
-        body: "Cada parte recibe exactamente lo acordado, con la comisión de Safexy descontada.",
+        title: "Cada uno cobra lo acordado",
+        body: "El contrato paga a las dos partes y descuenta la comisión de Safexy del monto devuelto.",
       },
     ],
+    stats: [
+      {
+        value: "100% USDC",
+        label: "Dólares digitales respaldados 1 a 1",
+      },
+      {
+        value: "0,5%",
+        label: "Se cobra sólo sobre el monto devuelto",
+      },
+      {
+        value: "2-de-2",
+        label: "Para mover el dinero hacen falta las dos firmas",
+      },
+    ],
+    previewLocked: "Saldo bloqueado en el contrato",
+    previewFeatures: "Permite devoluciones parciales y extensiones",
+    previewNote: "Ejemplo con datos de demostración.",
+    closingTitle: "Creá tu cuenta y registrá tu primera garantía",
+    closingBody:
+      "Creás la cuenta, registrás la garantía y depositás el monto. Safexy cobra 0,5% sobre el monto devuelto.",
   },
   auth: {
     createTitle: "Creá tu cuenta",
@@ -332,19 +356,23 @@ export const es = {
     items: [
       {
         q: "¿Qué es Safexy?",
-        a: "Safexy es una garantía de alquiler digital: en vez de entregar un depósito en efectivo o un seguro, bloqueás el dinero en una cuenta digital protegida y solo se libera cuando garante y locador acuerdan cómo repartirlo. El nombre juega con \"safe\" (seguro): tu depósito queda seguro hasta que se aclara todo.",
+        a: "Safexy es una garantía de alquiler digital: en vez de entregar un depósito en efectivo o un seguro, bloqueás el dinero y se libera cuando las dos partes acuerdan cómo repartirlo. El nombre juega con \"safe\", que en inglés significa seguro.",
       },
       {
         q: "¿Qué es USDC?",
-        a: "USDC es un dólar digital emitido por Circle: está respaldado 1 a 1 con dólares y su valor ronda siempre 1 USDC = 1 USD. En Safexy los montos se expresan en USDC; se depositan y se retiran como dólares o pesos según la cotización del momento.",
+        a: "USDC es un dólar digital emitido por Circle y está respaldado 1 a 1 con dólares: 1 USDC vale 1 USD. En Safexy los montos se expresan en USDC. Se depositan y se retiran en dólares o pesos, al cambio del día.",
       },
       {
         q: "¿Cómo se calcula el monto en USDC?",
         a: "1 USDC equivale a 1 dólar: si el depósito pedido es de 400 USD, se bloquean 400 USDC. La conversión a pesos se hace al depositar o retirar, según la cotización de ese día.",
       },
       {
+        q: "¿Necesito saber de criptomonedas?",
+        a: "No hace falta para crear la cuenta ni para registrar una garantía. Para depositar, la app te pide una wallet de Stellar, como Freighter o Varial, y podés conectarla cuando la tengas.",
+      },
+      {
         q: "¿Cómo creo una garantía?",
-        a: "Desde \"Nueva garantía\" ingresás el alias del locador, verificás su identidad, definís el monto y el período, revisás y enviás.",
+        a: "Desde \"Nueva garantía\" ingresás el alias del locador y la app lo busca, definís el monto y el período, revisás y enviás.",
       },
       {
         q: "¿Cómo acepto una garantía?",
@@ -356,7 +384,7 @@ export const es = {
       },
       {
         q: "¿Cómo devuelvo una garantía?",
-        a: "Como locador podés devolver total o parcialmente en cualquier momento, sin pedir aprobación: el dinero sólo puede ir a favor del garante.",
+        a: "Como locador devolvés todo o una parte cuando quieras, sin pedir aprobación. El dinero sólo puede ir al garante.",
       },
       {
         q: "¿Cómo solicito una devolución?",
@@ -384,7 +412,7 @@ export const es = {
       },
       {
         q: "¿Qué es mi alias?",
-        a: "Una máscara legible sobre tu identidad interna. Es lo que compartís para que te encuentren.",
+        a: "Es el nombre corto que compartís para que la otra parte te encuentre en Safexy.",
       },
       {
         q: "¿Puedo cambiar mi alias?",
@@ -392,15 +420,15 @@ export const es = {
       },
       {
         q: "¿Qué pasa si cambio mi alias?",
-        a: "Tus garantías no se ven afectadas: siempre te referencian por tu identidad interna, no por el alias.",
+        a: "Tus garantías no se ven afectadas: cada garantía te referencia por tu identidad interna.",
       },
       {
         q: "¿Cuánto cobra Safexy?",
-        a: "0,5% del monto efectivamente devuelto, sólo al momento de la devolución.",
+        a: "0,5% del monto efectivamente devuelto, sólo al momento de la devolución. Crear la garantía y mantenerla bloqueada es gratis.",
       },
       {
         q: "¿Qué pasa con mi dinero durante la garantía?",
-        a: "Queda bloqueado en un escrow en Stellar. Ninguna parte puede retirarlo sola y Safexy no lo custodia.",
+        a: "Queda bloqueado en un contrato de Stellar. Safexy no lo custodia y moverlo requiere el acuerdo de las dos partes.",
       },
     ],
   },
@@ -410,9 +438,9 @@ export type Dictionary = typeof es;
 
 export const en: Dictionary = {
   meta: {
-    title: "Safexy — Simple, protected rental guarantees",
+    title: "Safexy: your rental deposit, protected for both sides",
     description:
-      "Lock the rental guarantee in USDC on Stellar and release it only when the guarantor and the landlord agree on how to split it.",
+      "Lock your rental deposit in USDC on Stellar and release it when both sides agree on the split. Safexy charges 0.5% of the amount returned.",
   },
   guaranteeStatus: {
     CREATED: "Registered",
@@ -483,33 +511,57 @@ export const en: Dictionary = {
   },
   home: {
     title: "Your rental deposit, protected for both sides",
+    eyebrow: "Rental guarantees for tenants and landlords",
+    trustLine: "Locked in a Stellar contract · USDC · 0.5% only on the returned amount",
     intro:
-      "When you rent, the landlord holds a cash deposit that sometimes never comes back. With Safexy that money is locked in a digital account and released only when the tenant and the landlord agree on how to split it. Nobody holds your money, nobody decides for you: no middlemen, no fine print.",
-    cta: "Sign in",
-    amountHint: "In USDC — 1 USDC equals 1 US dollar (≈ USD).",
+      "When you rent, you hand over a cash deposit that the landlord holds and sometimes never gives back. With Safexy that money becomes USDC, locked until you both agree on the split. The contract pays each side exactly what was agreed.",
+    cta: "Create a free account",
+    ctaNote:
+      "The same account covers both sides: you can put up a guarantee or receive one. The Stellar contract holds the money.",
+    amountHint: "In USDC. 1 USDC equals 1 US dollar (≈ USD).",
     howItWorks: "How it works",
     steps: [
       {
-        title: "1. Create the guarantee",
-        body: "Enter the landlord's alias, the amount and the period.",
+        title: "You create the guarantee",
+        body: "Enter the landlord's alias, the amount and the lease period.",
       },
       {
-        title: "2. The deposit is locked",
-        body: "The amount is protected in USDC inside a Stellar escrow.",
+        title: "You deposit the amount",
+        body: "The amount stays in USDC and the Stellar contract locks it until there is an agreement.",
       },
       {
-        title: "3. Request a return",
-        body: "Full or partial, whenever you want during the guarantee.",
+        title: "You request the return",
+        body: "When the lease ends, you ask for all of it or part of it back.",
       },
       {
-        title: "4. The split is agreed",
-        body: "The landlord approves, rejects, or proposes a counter offer.",
+        title: "The landlord responds",
+        body: "They approve your proposal, reject it with a reason, or make a counter offer.",
       },
       {
-        title: "5. It is released",
-        body: "Each party receives exactly what was agreed, minus the Safexy fee.",
+        title: "Each side gets what was agreed",
+        body: "The contract pays both sides and deducts the Safexy fee from the returned amount.",
       },
     ],
+    stats: [
+      {
+        value: "100% USDC",
+        label: "Digital dollars, backed 1:1",
+      },
+      {
+        value: "0.5%",
+        label: "Charged only on the amount returned",
+      },
+      {
+        value: "2 of 2",
+        label: "Moving money takes both signatures",
+      },
+    ],
+    previewLocked: "Balance locked in the contract",
+    previewFeatures: "Supports partial returns and extensions",
+    previewNote: "Example with demo data.",
+    closingTitle: "Create your account and register your first guarantee",
+    closingBody:
+      "You create the account, register the guarantee and deposit the amount. Safexy charges 0.5% of the amount returned.",
   },
   auth: {
     createTitle: "Create your account",
@@ -739,19 +791,23 @@ export const en: Dictionary = {
     items: [
       {
         q: "What is Safexy?",
-        a: "Safexy is a digital rental guarantee: instead of handing over a cash deposit or an insurance policy, you lock the money in a protected digital account and it is only released when guarantor and landlord agree on how to split it. The name plays on \"safe\": your deposit stays safe until everything is settled.",
+        a: "Safexy is a digital rental guarantee: instead of handing over a cash deposit or an insurance policy, you lock the money and it is released when both sides agree on how to split it. The name plays on \"safe\".",
       },
       {
         q: "What is USDC?",
-        a: "USDC is a digital dollar issued by Circle: it is backed 1:1 with US dollars and its value is always around 1 USDC = 1 USD. In Safexy, amounts are expressed in USDC; you deposit and withdraw in dollars or local currency at the exchange rate of the moment.",
+        a: "USDC is a digital dollar issued by Circle and it is backed 1:1 with US dollars: 1 USDC is worth 1 USD. In Safexy, amounts are shown in USDC. You deposit and withdraw in dollars or local currency at that day's rate.",
       },
       {
         q: "How is the USDC amount calculated?",
         a: "1 USDC equals 1 US dollar: if the requested deposit is 400 USD, 400 USDC are locked. Conversion to local currency happens when depositing or withdrawing, at that day's rate.",
       },
       {
+        q: "Do I need to know about crypto?",
+        a: "Not to create an account or register a guarantee. To deposit, the app asks for a Stellar wallet such as Freighter or Varial, and you can connect it when you have one.",
+      },
+      {
         q: "How do I create a guarantee?",
-        a: "From \"New guarantee\", enter the landlord's alias, verify their identity, set the amount and period, review and send.",
+        a: "From \"New guarantee\", enter the landlord's alias and the app looks them up, set the amount and period, review and send.",
       },
       {
         q: "How do I accept a guarantee?",
@@ -763,7 +819,7 @@ export const en: Dictionary = {
       },
       {
         q: "How do I return a guarantee?",
-        a: "As landlord you can return all or part of it at any time, with no approval needed: the money can only go to the guarantor.",
+        a: "As landlord you can return all of it or part of it whenever you want, with no approval needed. The money can only go to the guarantor.",
       },
       {
         q: "How do I request a return?",
@@ -791,7 +847,7 @@ export const en: Dictionary = {
       },
       {
         q: "What is my alias?",
-        a: "A readable mask over your internal identity. It is what you share so people can find you.",
+        a: "It is the short name you share so the other party can find you on Safexy.",
       },
       {
         q: "Can I change my alias?",
@@ -799,15 +855,15 @@ export const en: Dictionary = {
       },
       {
         q: "What happens if I change my alias?",
-        a: "Your guarantees are not affected: they always reference your internal identity, never the alias.",
+        a: "Your guarantees are not affected: each guarantee references your internal identity.",
       },
       {
         q: "How much does Safexy charge?",
-        a: "0.5% of the amount actually returned, only when it is returned.",
+        a: "0.5% of the amount actually returned, only when it is returned. Creating the guarantee and keeping it locked is free.",
       },
       {
         q: "What happens to my money during the guarantee?",
-        a: "It stays locked in a Stellar escrow. Neither party can withdraw it alone and Safexy never holds it.",
+        a: "It stays locked in a Stellar contract. Safexy never holds it, and moving it takes agreement from both sides.",
       },
     ],
   },

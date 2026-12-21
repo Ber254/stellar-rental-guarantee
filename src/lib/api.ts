@@ -10,6 +10,13 @@ export function errorResponse(error: unknown): Response {
       { status: 401 },
     );
   }
+  // Malformed JSON bodies are client errors, not server crashes.
+  if (error instanceof SyntaxError) {
+    return Response.json(
+      { error: "The request body is not valid JSON", code: "invalidInput" },
+      { status: 400 },
+    );
+  }
   if (error instanceof ZodError) {
     return Response.json(
       {
