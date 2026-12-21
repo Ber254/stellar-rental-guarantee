@@ -95,14 +95,48 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
     return { partner, subscription };
   }
 
-  it("enqueues one delivery per matching subscription and skips the rest", async () => {
+  /** A contract whose guarantor/landlord belong to the given partners. */
+  async function makeContractWithParties(guarantorPartner: string | null, landlordPartner: string | null) {
+    const suffix = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+    const mk = (partnerId: string | null, tag: string) =>
+      db!
+        .insert(schema!.users)
+        .values({
+          email: `hook.${suffix}.${tag}@example.test`,
+          name: "Hook",
+          alias: `hook.${suffix}.${tag}`,
+          passwordHash: "x",
+          partnerId,
+        })
+        .returning();
+    const [guarantor] = await mk(guarantorPartner, "g");
+    const [landlord] = await mk(landlordPartner, "l");
+    const [contract] = await db!
+      .insert(schema!.rentalContracts)
+      .values({
+        reference: `SFX-2026-${suffix}`,
+        guarantorId: guarantor.id,
+        landlordId: landlord.id,
+        guarantorWallet: "GCKMGALLPD64ZMCQBQIO36AZGKMN3MC4A7KK6Q6SEDYGWLZNJGTYR4PX",
+        guaranteeAmount: "100",
+        startDate: new Date(),
+        endDate: new Date(Date.now() + 86_400_000),
+        status: "PENDING_ACCEPTANCE",
+      })
+      .returning();
+    return contract;
+  }
+
+  it("enqueues one delivery per matching subscription, scoped to the contract's partners", async () => {
     hangFetch();
     const all = await makePartnerWithSubscription([]);
     const fundedOnly = await makePartnerWithSubscription(["GUARANTEE_FUNDED"]);
+    const outsider = await makePartnerWithSubscription([]); // no party in the contract
     await makePartnerWithSubscription([], false); // inactive: never receives
+    const contract = await makeContractWithParties(all.partner.id, fundedOnly.partner.id);
 
-    await webhooks!.enqueueWebhooks("00000000-0000-0000-0000-000000000001", "GUARANTEE_RECEIVED", {
-      reference: "SFX-2026-000001",
+    await webhooks!.enqueueWebhooks(contract.id, "GUARANTEE_RECEIVED", {
+      reference: "SFX-2026-TEST",
     });
 
     // Scoped to this test's subscriptions: the DB is shared across test files.
@@ -116,6 +150,7 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
         ),
       );
     expect(rows).toHaveLength(1);
+    // Event-kind filter: the funded-only partner is a party but did not subscribe.
     const otherRows = await db!
       .select()
       .from(schema!.webhookDeliveries)
@@ -126,12 +161,19 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
         ),
       );
     expect(otherRows).toHaveLength(0);
+    // Tenancy: a partner with no party in the contract never receives the event.
+    const outsiderRows = await db!
+      .select()
+      .from(schema!.webhookDeliveries)
+      .where(eq(schema!.webhookDeliveries.subscriptionId, outsider.subscription.id));
+    expect(outsiderRows).toHaveLength(0);
   });
 
   it("records the payload exactly as it will be sent", async () => {
     hangFetch();
-    const { subscription } = await makePartnerWithSubscription([]);
-    await webhooks!.enqueueWebhooks("00000000-0000-0000-0000-000000000002", "GUARANTEE_FUNDED", {
+    const { partner, subscription } = await makePartnerWithSubscription([]);
+    const contract = await makeContractWithParties(partner.id, null);
+    await webhooks!.enqueueWebhooks(contract.id, "GUARANTEE_FUNDED", {
       amount: "100",
     });
     const [row] = await db!
@@ -141,7 +183,7 @@ describe.skipIf(!dbAvailable)("webhook delivery queue (integration)", () => {
     expect(row.status).toBe("PENDING");
     expect(row.payload).toMatchObject({
       event: "GUARANTEE_FUNDED",
-      contractId: "00000000-0000-0000-0000-000000000002",
+      contractId: contract.id,
       data: { amount: "100" },
     });
     expect((row.payload as { id: string }).id).toMatch(/^[0-9a-f]{32}$/);

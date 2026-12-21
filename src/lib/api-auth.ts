@@ -66,15 +66,18 @@ export async function authenticateApiKey(
 
 /**
  * The end user a partner is acting for, from the `x-safexy-user-id` header.
- * Partner keys are powerful by design (the platform issued them); the header
- * only says which of the partner's users each request is about.
+ * Only users managed by the calling partner qualify: a key can never act as
+ * another partner's user nor as a self-registered web user (security review
+ * 2026-12-21, finding A2).
  */
-export async function apiActor(request: Request): Promise<User> {
+export async function apiActor(request: Request, partner: Partner): Promise<User> {
   const userId = request.headers.get("x-safexy-user-id")?.trim();
   if (!userId) {
     throw badRequest("Missing x-safexy-user-id header", "invalidInput");
   }
   const [user] = await db.select().from(users).where(eq(users.id, userId));
-  if (!user) throw notFound("No user with that id", "aliasNotFound");
+  if (!user || user.partnerId !== partner.id) {
+    throw notFound("No user with that id", "aliasNotFound");
+  }
   return user;
 }

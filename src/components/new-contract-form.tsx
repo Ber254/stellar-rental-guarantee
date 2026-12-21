@@ -162,7 +162,7 @@ export function NewContractForm({
             placeholder="G..."
           />
         </Field>
-        <Field label={t.newContract.guaranteeAmount}>
+        <Field label={t.newContract.guaranteeAmount} hint={t.home.amountHint}>
           <Input
             name="guaranteeAmount"
             required
@@ -171,7 +171,7 @@ export function NewContractForm({
             placeholder="1000"
           />
         </Field>
-        <Field label={t.newContract.rentAmount}>
+        <Field label={t.newContract.rentAmount} hint={t.home.amountHint}>
           <Input
             name="rentAmount"
             inputMode="decimal"

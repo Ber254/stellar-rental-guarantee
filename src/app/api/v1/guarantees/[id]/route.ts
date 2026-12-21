@@ -15,8 +15,8 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await authenticateApiKey(request, "guarantees:read");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:read");
+    const user = await apiActor(request, partner);
     const { id } = await params;
     return Response.json(await getContractDetail(id, user.id));
   } catch (error) {
@@ -29,8 +29,8 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await authenticateApiKey(request, "guarantees:write");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:write");
+    const user = await apiActor(request, partner);
     const { id } = await params;
     const input = updateContractSchema.parse(await request.json());
     const contract = await updatePendingContract(user, id, input);

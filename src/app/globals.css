@@ -35,9 +35,9 @@
   --surface: #fffaf0;
   --surface-muted: #efe2c6;
   --fg: #2b2118;
-  --muted: #7a6a53;
+  --muted: #6b5b45;
   --line: #2b2118;
-  --accent: #c2410c;
+  --accent: #a8380b;
   --accent-fg: #fffaf0;
   --neutral-bg: #efe2c6;
   --neutral-fg: #2b2118;
@@ -117,4 +117,20 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 [data-theme="modern"] input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(1);
+}
+
+/* Accessibility: heading anchors clear the sticky header (WCAG 2.4.11). */
+h1, h2, h3, h4 {
+  scroll-margin-top: 5rem;
+}
+
+/* Accessibility: honor reduced-motion preferences (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

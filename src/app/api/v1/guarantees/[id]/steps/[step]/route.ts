@@ -46,8 +46,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string; step: string }> },
 ) {
   try {
-    await authenticateApiKey(request, "guarantees:write");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:write");
+    const user = await apiActor(request, partner);
     const { id, step: rawStep } = await params;
     const step = parseStep(rawStep);
 

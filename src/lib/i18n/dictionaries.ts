@@ -78,6 +78,7 @@ export const es = {
     intro:
       "Cuando alquilás, el locador se queda con un depósito en efectivo que a veces no vuelve. Con Safexy ese dinero queda bloqueado en una cuenta digital y solo se libera cuando garante y locador se ponen de acuerdo en cómo repartirlo. Nadie se queda con tu plata, nadie decide por vos: sin intermediarios ni letra chica.",
     cta: "Ingresar",
+    amountHint: "En USDC — 1 USDC equivale a 1 dólar (≈ USD).",
     howItWorks: "¿Cómo funciona?",
     steps: [
       {
@@ -485,6 +486,7 @@ export const en: Dictionary = {
     intro:
       "When you rent, the landlord holds a cash deposit that sometimes never comes back. With Safexy that money is locked in a digital account and released only when the tenant and the landlord agree on how to split it. Nobody holds your money, nobody decides for you: no middlemen, no fine print.",
     cta: "Sign in",
+    amountHint: "In USDC — 1 USDC equals 1 US dollar (≈ USD).",
     howItWorks: "How it works",
     steps: [
       {

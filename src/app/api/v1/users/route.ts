@@ -30,9 +30,9 @@ function publicUser(user: User): PublicUser {
  */
 export async function POST(request: Request) {
   try {
-    await authenticateApiKey(request, "users:write");
+    const { partner } = await authenticateApiKey(request, "users:write");
     const input = managedUserSchema.parse(await request.json());
-    const { user, created } = await upsertManagedUser(input);
+    const { user, created } = await upsertManagedUser(partner.id, input);
     return Response.json({ user: publicUser(user), created }, { status: created ? 201 : 200 });
   } catch (error) {
     return errorResponse(error);

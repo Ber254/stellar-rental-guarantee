@@ -8,8 +8,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
-    await authenticateApiKey(request, "guarantees:write");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:write");
+    const user = await apiActor(request, partner);
     const { id } = await params;
     const contract = await cancelPendingContract(user, id);
     return Response.json({ contract });

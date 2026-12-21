@@ -113,6 +113,14 @@ export const users = pgTable(
     passwordHash: text("password_hash").notNull(),
     stellarAddress: text("stellar_address"),
     /**
+     * The partner that manages this user through the Safexy Core API, if any.
+     * NULL = self-registered web user. Partner API keys may only act as users
+     * of their own partner (security review 2026-12-21, finding A2).
+     */
+    partnerId: uuid("partner_id").references(() => partners.id, {
+      onDelete: "set null",
+    }),
+    /**
      * Bumped on logout. Session tokens carry the version they were issued
      * with, so bumping it revokes every token issued before (including a
      * stolen one).

@@ -11,7 +11,11 @@ import {
   type WebhookSubscription,
 } from "@/lib/db/schema";
 import { badRequest, notFound } from "@/lib/services/errors";
-import { cancelPendingDeliveries, generateWebhookSecret } from "@/lib/services/webhooks";
+import {
+  assertSafeWebhookUrl,
+  cancelPendingDeliveries,
+  generateWebhookSecret,
+} from "@/lib/services/webhooks";
 
 /**
  * Platform-side administration of Safexy Core partners: API keys are issued
@@ -90,10 +94,7 @@ export async function createWebhookSubscription(input: {
   url: string;
   events: string[];
 }): Promise<{ subscription: WebhookSubscription; secret: string }> {
-  const url = input.url.trim();
-  if (!/^https?:\/\//.test(url)) {
-    throw badRequest("The webhook URL must be http(s)", "invalidInput");
-  }
+  const url = assertSafeWebhookUrl(input.url.trim()).toString();
   const secret = generateWebhookSecret();
   const [subscription] = await db
     .insert(webhookSubscriptions)

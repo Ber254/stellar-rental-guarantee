@@ -1,14 +1,17 @@
 import { createHmac, randomBytes } from "node:crypto";
 
-import { and, asc, eq, lte } from "drizzle-orm";
+import { and, asc, eq, inArray, lte } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import {
+  rentalContracts,
+  users,
   webhookDeliveries,
   webhookSubscriptions,
   type WebhookDelivery,
   type WebhookSubscription,
 } from "@/lib/db/schema";
+import { badRequest } from "@/lib/services/errors";
 
 /**
  * Per-partner signed webhooks for every guarantee state transition.
@@ -26,6 +29,32 @@ export const WEBHOOK_BACKOFF_MINUTES = [1, 5, 30, 120, 360, 1440];
 
 export function generateWebhookSecret(): string {
   return `whsec_${randomBytes(32).toString("hex")}`;
+}
+
+const PRIVATE_HOST =
+  /^(localhost|127\.\d+\.\d+\.\d+|0\.0\.0\.0|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|169\.254\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|\[?::1\]?|\[?fc[0-9a-f]{2}:)$/i;
+
+/**
+ * Webhook receivers are fetched from the server, so a hostile URL would be a
+ * blind SSRF pivot into our infrastructure (security review 2026-12-21,
+ * finding M2). Only public https endpoints qualify; plain http is allowed
+ * exclusively for localhost receivers outside production (dev testing).
+ */
+export function assertSafeWebhookUrl(raw: string): URL {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw badRequest("The webhook URL must be a valid URL", "invalidInput");
+  }
+  const local = PRIVATE_HOST.test(url.hostname);
+  if (local && process.env.NODE_ENV === "production") {
+    throw badRequest("The webhook URL must point to a public host", "invalidInput");
+  }
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && local)) {
+    throw badRequest("The webhook URL must use https", "invalidInput");
+  }
+  return url;
 }
 
 /** The raw HMAC for a body at a given timestamp. */
@@ -81,6 +110,10 @@ export type WebhookPayload = {
  * inserts go through `executor` so they commit atomically with the state
  * change that caused them; sending is attempted right after and retried by
  * `processPendingDeliveries`.
+ *
+ * Tenancy (security review 2026-12-21, finding M1): an event only goes to the
+ * subscriptions of the partners that own the contract's parties — never to
+ * every partner on the platform.
  */
 export async function enqueueWebhooks(
   contractId: string | null,
@@ -92,7 +125,28 @@ export async function enqueueWebhooks(
     .select()
     .from(webhookSubscriptions)
     .where(eq(webhookSubscriptions.active, true));
-  const matching = subscriptions.filter((s) => subscriptionMatches(s, kind));
+  if (subscriptions.length === 0) return;
+
+  const partnerIds = new Set<string>();
+  if (contractId) {
+    const [contract] = await db
+      .select()
+      .from(rentalContracts)
+      .where(eq(rentalContracts.id, contractId));
+    if (contract) {
+      const parties = await db
+        .select({ partnerId: users.partnerId })
+        .from(users)
+        .where(inArray(users.id, [contract.guarantorId, contract.landlordId]));
+      for (const party of parties) {
+        if (party.partnerId) partnerIds.add(party.partnerId);
+      }
+    }
+  }
+
+  const matching = subscriptions.filter(
+    (s) => subscriptionMatches(s, kind) && partnerIds.has(s.partnerId),
+  );
   if (matching.length === 0) return;
 
   const createdAt = new Date().toISOString();

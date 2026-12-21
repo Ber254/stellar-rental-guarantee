@@ -30,6 +30,7 @@ export const managedUserSchema = z.object({
 export type ManagedUserInput = z.infer<typeof managedUserSchema>;
 
 export async function upsertManagedUser(
+  partnerId: string,
   input: ManagedUserInput,
 ): Promise<{ user: User; created: boolean }> {
   const alias = normalizeAlias(input.alias);
@@ -39,6 +40,11 @@ export async function upsertManagedUser(
 
   const [existing] = await db.select().from(users).where(eq(users.alias, alias));
   if (existing) {
+    // Tenants of this partner only (security review 2026-12-21, finding A2):
+    // a partner can neither claim another partner's user nor a web user's alias.
+    if (existing.partnerId !== partnerId) {
+      throw conflict("That alias is already taken", "aliasTaken");
+    }
     if (input.wallet && existing.stellarAddress !== input.wallet) {
       throw conflict("That alias is already bound to another wallet", "aliasTaken");
     }
@@ -56,6 +62,7 @@ export async function upsertManagedUser(
         email,
         passwordHash: await hash(randomBytes(32).toString("hex"), 10),
         stellarAddress: input.wallet || null,
+        partnerId,
       })
       .returning();
     return { user, created: true };

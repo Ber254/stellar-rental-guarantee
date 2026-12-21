@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { errorResponse } from "@/lib/api";
 import { authenticateApiKey } from "@/lib/api-auth";
@@ -9,16 +9,20 @@ import { notFound } from "@/lib/services/errors";
 
 /**
  * Safexy Core — read a partner's end user (public columns only).
- * Scope: `users:read`.
+ * Scope: `users:read`. Only users of the calling partner are visible
+ * (security review 2026-12-21, finding A2).
  */
 export async function GET(
   request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    await authenticateApiKey(request, "users:read");
+    const { partner } = await authenticateApiKey(request, "users:read");
     const { id } = await context.params;
-    const [user] = await db.select(PUBLIC_USER_COLUMNS).from(users).where(eq(users.id, id));
+    const [user] = await db
+      .select(PUBLIC_USER_COLUMNS)
+      .from(users)
+      .where(and(eq(users.id, id), eq(users.partnerId, partner.id)));
     if (!user) throw notFound("No user with that id", "aliasNotFound");
     return Response.json({ user });
   } catch (error) {

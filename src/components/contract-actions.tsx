@@ -408,7 +408,7 @@ export function ContractActions({
                       : "📎 Attach receipt SHA-256 fingerprint"}
                     <input
                       type="file"
-                      className="hidden"
+                      className="sr-only"
                       onChange={(e) => void onAttachEvidence(e)}
                     />
                   </label>
@@ -610,7 +610,7 @@ export function ContractActions({
                     : "📎 Attach receipt SHA-256 fingerprint"}
                   <input
                     type="file"
-                    className="hidden"
+                    className="sr-only"
                     onChange={(e) => void onAttachEvidence(e)}
                   />
                 </label>

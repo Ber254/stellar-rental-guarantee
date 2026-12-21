@@ -81,7 +81,7 @@ export function Field({
 }
 
 const inputClass =
-  "mt-1.5 w-full rounded-card border border-line bg-surface-muted/90 px-3.5 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20";
+  "mt-1.5 w-full rounded-card border border-line bg-surface-muted/90 px-3.5 py-2.5 text-sm text-fg outline-none transition placeholder:text-muted focus:border-accent focus-visible:ring-2 focus-visible:ring-accent/50";
 
 export function Input(props: ComponentProps<"input">) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -136,7 +136,7 @@ export function Alert({
     warning: "bg-warn-bg/90 text-warn-fg border-warn-fg/30",
   };
   return (
-    <p className={`rounded-card border px-4 py-3 text-sm font-medium ${tones[tone]}`}>
+    <p role="alert" className={`rounded-card border px-4 py-3 text-sm font-medium ${tones[tone]}`}>
       {children}
     </p>
   );

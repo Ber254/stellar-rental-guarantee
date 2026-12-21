@@ -49,8 +49,17 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-bg text-fg">
         <I18nProvider locale={locale} dictionary={dictionary}>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-accent-fg"
+          >
+            {isEs ? "Saltar al contenido" : "Skip to content"}
+          </a>
           <SiteHeader theme={theme} />
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
+          <main
+            id="main-content"
+            className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
+          >
             {children}
           </main>
           <footer className="border-t border-line/60 bg-surface/50 py-6 text-xs text-muted">

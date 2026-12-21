@@ -13,8 +13,8 @@ import {
  */
 export async function GET(request: Request) {
   try {
-    await authenticateApiKey(request, "guarantees:read");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:read");
+    const user = await apiActor(request, partner);
     return Response.json({ contracts: await listContracts(user.id) });
   } catch (error) {
     return errorResponse(error);
@@ -23,8 +23,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await authenticateApiKey(request, "guarantees:write");
-    const user = await apiActor(request);
+    const { partner } = await authenticateApiKey(request, "guarantees:write");
+    const user = await apiActor(request, partner);
     const input = createContractSchema.parse(await request.json());
     const contract = await createRentalContract(user, input);
     return Response.json({ contract }, { status: 201 });
