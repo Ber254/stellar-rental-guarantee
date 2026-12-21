@@ -61,6 +61,7 @@ estado del proyecto, qué hacer, invariantes y convenciones.
 | `GUIA_REVISORA.md` | Guía paso a paso en español para que una revisora pruebe la demo sin saber blockchain. |
 | `PILOT_REPORT_TEMPLATE.md` | Plantilla del informe del piloto (Entregable 2 del Instaward 2): alcance, tiempos, fricciones y txs. |
 | `DECK.md` | Guión del pitch de 10 slides para el Instaward/SCF. |
+| `INSTAWARD3_IDEAS.md` | Billetera de ideas para el próximo round: comisiones 0,4/0,1 por origen, entregables propuestos, intel del cohort y checklist del SCF. |
 | `PLAN_ETAPA_2.md` | Plan de la segunda etapa: de producto a infraestructura (Safexy Core), entregables, métricas y ask. |
 | `SOW_ETAPA_2.md` | Borrador del SOW para el segundo Instaward (Safexy Core), listo para el formulario. |
 
