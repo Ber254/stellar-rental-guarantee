@@ -43,10 +43,17 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 56, fontWeight: 800, letterSpacing: -1 }}>safexy</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
-          <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>
-            Tu depósito de alquiler,
-            <br />
-            protegido para los dos
+          <div
+            style={{
+              fontSize: 76,
+              fontWeight: 800,
+              lineHeight: 1.05,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
+            <div>Tu depósito de alquiler,</div>
+            <div>protegido para los dos</div>
           </div>
           <div style={{ fontSize: 32, color: "#9aa7b4", maxWidth: "80%" }}>
             El dinero se libera solo cuando garante y locador se ponen de acuerdo.
